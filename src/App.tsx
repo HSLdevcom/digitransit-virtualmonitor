@@ -186,8 +186,16 @@ const App: FC<IConfigurationProps> = props => {
   const favicon = config.name.concat('.png');
   const faviconLink = <link rel="shortcut icon" href={favicon} />;
 
+  // Font hosts such as cloud.typography.com check the Referer. Send the origin even when an
+  // embedding page restricts referrers (e.g. Home Assistant's same-origin policy).
   const fonts = config.fonts.externalFonts.map(font => (
-    <link key={font.toString()} rel="stylesheet" type="text/css" href={font} />
+    <link
+      key={font.toString()}
+      rel="stylesheet"
+      type="text/css"
+      href={font}
+      referrerPolicy="origin"
+    />
   ));
 
   if (localStorage.getItem('lang') == null) {

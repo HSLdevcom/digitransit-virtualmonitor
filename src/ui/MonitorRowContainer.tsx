@@ -218,7 +218,7 @@ const MonitorRowContainer: FC<IProps> = ({
       }
       withTwoColumns={withTwoColumns}
       alertState={alertState}
-      stops={leftStops}
+      stops={isDoubleView ? rightStops : leftStops}
       currentLang={currentLang}
       dayForDivider={dayDivider}
       showMinutes={showMinutes || 0}

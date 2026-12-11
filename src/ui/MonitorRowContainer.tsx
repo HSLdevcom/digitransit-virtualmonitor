@@ -26,6 +26,9 @@ interface IProps {
 }
 const hasColumn = value => value === false;
 
+const isWithoutRouteColumn = (stops: Array<any>) =>
+  stops.every(s => (s.settings?.showRouteColumn ?? true) === false);
+
 const isSameDate = (departure: IDeparture, nextDay) => {
   if (!departure) {
     return false;
@@ -149,15 +152,10 @@ const MonitorRowContainer: FC<IProps> = ({
     getLayout(layout);
 
   const isTighten = tighten !== undefined;
-  const hasRouteColumn = [];
-  leftStops.forEach(s => {
-    if (s.settings && s.settings.showRouteColumn !== undefined) {
-      hasRouteColumn.push(s.settings.showRouteColumn);
-    } else {
-      hasRouteColumn.push(true);
-    }
-  });
-  const withoutRouteColumn = hasRouteColumn.every(hasColumn);
+  const leftWithoutRouteColumn = isWithoutRouteColumn(leftStops);
+  const rightWithoutRouteColumn = isDoubleView
+    ? isWithoutRouteColumn(rightStops)
+    : leftWithoutRouteColumn;
   const withTwoColumns = isLandscape && rightColumnCount > 0;
   let leftColumnCountWithAlerts = leftColumnCount;
   if (alertComponent && layout < 12) {
@@ -198,7 +196,7 @@ const MonitorRowContainer: FC<IProps> = ({
       currentLang={currentLang}
       dayForDivider={dayDivider}
       showMinutes={showMinutes || 0}
-      withoutRouteColumn={withoutRouteColumn}
+      withoutRouteColumn={leftWithoutRouteColumn}
     />
   ));
 
@@ -218,11 +216,11 @@ const MonitorRowContainer: FC<IProps> = ({
       }
       withTwoColumns={withTwoColumns}
       alertState={alertState}
-      stops={leftStops}
+      stops={isDoubleView ? rightStops : leftStops}
       currentLang={currentLang}
       dayForDivider={dayDivider}
       showMinutes={showMinutes || 0}
-      withoutRouteColumn={withoutRouteColumn}
+      withoutRouteColumn={rightWithoutRouteColumn}
     />
   ));
   const headers = (columns, stops) => {

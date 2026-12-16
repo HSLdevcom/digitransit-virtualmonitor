@@ -513,10 +513,23 @@ $preview-grid-divider: 2px;
               white-space: nowrap;
               font-size: smaller;
               opacity: 0.75;
-              animation: intermediate-stops-scroll var(--scroll-duration, 10s) linear infinite;
 
-              @media (prefers-reduced-motion: reduce) {
-                animation: none;
+              &.scrolling {
+                animation: intermediate-stops-scroll var(--scroll-duration, 10s) linear infinite;
+
+                @media (prefers-reduced-motion: reduce) {
+                  animation: none;
+                  display: block;
+                  min-width: 0;
+                  overflow: hidden;
+                  text-overflow: ellipsis;
+
+                  // Without motion the repeated copies are only clutter
+                  > span:not(:first-child),
+                  .intermediate-stops-divider {
+                    display: none;
+                  }
+                }
               }
 
               .intermediate-stops-divider {

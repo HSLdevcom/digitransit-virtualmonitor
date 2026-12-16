@@ -154,6 +154,46 @@ describe('intermediate stops', () => {
     expect(first?.textContent).not.toContain('Hanko\u00A0\u00B7\u00A0Hanko');
   });
 
+  it('shows a static single copy when the list fits', () => {
+    const rect = jest
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockReturnValue({ width: 100 } as DOMRect);
+    const client = jest
+      .spyOn(HTMLElement.prototype, 'clientWidth', 'get')
+      .mockReturnValue(200);
+    const { container } = renderWith({ showViaStops: true }, viaDeparture);
+    rect.mockRestore();
+    client.mockRestore();
+    const track = container.querySelector('.intermediate-stops-text');
+    expect(track?.classList.contains('scrolling')).toBe(false);
+    expect(track?.children).toHaveLength(1);
+  });
+
+  it('scrolls when the text would reach the fading edge', () => {
+    const rect = jest
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockReturnValue({ width: 190 } as DOMRect);
+    const client = jest
+      .spyOn(HTMLElement.prototype, 'clientWidth', 'get')
+      .mockReturnValue(200);
+    const { container } = renderWith({ showViaStops: true }, viaDeparture);
+    rect.mockRestore();
+    client.mockRestore();
+    const track = container.querySelector('.intermediate-stops-text');
+    expect(track?.classList.contains('scrolling')).toBe(true);
+  });
+
+  it('scrolls with repeated copies when the list overflows', () => {
+    const spy = jest
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockReturnValue({ width: 500 } as DOMRect);
+    const { container } = renderWith({ showViaStops: true }, viaDeparture);
+    spy.mockRestore();
+    const track = container.querySelector('.intermediate-stops-text');
+    expect(track?.classList.contains('scrolling')).toBe(true);
+    expect(track?.children.length).toBeGreaterThan(1);
+  });
+
   it('renders nothing when showViaStops is off', () => {
     const { container } = renderWith({}, viaDeparture);
     expect(container.querySelector('.intermediate-stops-wrapper')).toBeNull();

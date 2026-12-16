@@ -48,6 +48,7 @@ export interface IDeparture {
   combinedPattern?: string;
   showStopNumber: boolean;
   showVia: boolean;
+  showIntermediateStops?: boolean;
   renameID?: string;
   vehicleMode: string;
 }
@@ -252,7 +253,9 @@ const MonitorRow: FC<IProps> = ({
           />
         </div>
       )}
-      {config.showViaStops && <IntermediateStops departure={departure} />}
+      {config.showViaStops && departure.showIntermediateStops !== false && (
+        <IntermediateStops departure={departure} />
+      )}
     </div>
   );
   return (

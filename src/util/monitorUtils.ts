@@ -94,6 +94,7 @@ export const filterDepartures = (
   showEndOfLine = false,
   showStopNumber,
   showVia,
+  showIntermediateStops = true,
 ) => {
   const departures = [];
   const currentSeconds = getCurrentSeconds();
@@ -118,6 +119,7 @@ export const filterDepartures = (
             combinedPattern: combinedPattern,
             showStopNumber: showStopNumber,
             showVia: showVia,
+            showIntermediateStops: showIntermediateStops,
             vehicleMode: mode,
             renameID: renameID,
             stops: stopList,
@@ -152,6 +154,7 @@ export const createDepartureArray = (
     timeShift: 0,
     renamedDestinations: [],
     showVia: true,
+    showIntermediateStops: true,
     showStopNumber: false,
     showEndOfLine: false,
   };
@@ -217,6 +220,7 @@ export const createDepartureArray = (
               showEndOfLine,
               showStopNumber,
               showVia,
+              showIntermediateStops,
             } = view.columns[column].stops[stopIndex].settings
               ? view.columns[column].stops[stopIndex].settings
               : defaultSettings;
@@ -238,6 +242,7 @@ export const createDepartureArray = (
                 showEndOfLine,
                 showStopNumber,
                 showVia,
+                showIntermediateStops,
               ),
             );
           }

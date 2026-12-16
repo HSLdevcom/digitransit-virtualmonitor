@@ -124,3 +124,46 @@ it('should show the stop code when a departure does not have a platform code', (
     container.getElementsByClassName('grid-col code')[0]?.innerHTML,
   ).toContain('H1234');
 });
+
+describe('intermediate stops', () => {
+  const tripStop = (id: string) => ({ ...stop, gtfsId: id });
+  const viaDeparture = {
+    ...departure,
+    stop: tripStop('matka:A'),
+    stops: [
+      tripStop('matka:A'),
+      tripStop('matka:FSR:Quay:33714'),
+      tripStop('matka:FSR:Quay:33732'),
+      tripStop('matka:unknown'),
+      tripStop('matka:FSR:Quay:28697'),
+      tripStop('matka:FSR:Quay:28591'),
+    ],
+  };
+  const renderWith = (config, dep) =>
+    render(
+      <ConfigContext.Provider value={{ ...mockConfig, ...config }}>
+        <MonitorRow {...defaultProps} departure={dep} />
+      </ConfigContext.Provider>,
+    );
+
+  it('renders mapped stops, collapsing duplicates and skipping the last stop', () => {
+    const { container } = renderWith({ showViaStops: true }, viaDeparture);
+    const first = container.querySelector('.intermediate-stops-text span');
+    expect(first?.textContent).toContain('Hanko\u00A0\u00B7\u00A0Forssa');
+    expect(first?.textContent).not.toContain('Fiskars');
+    expect(first?.textContent).not.toContain('Hanko\u00A0\u00B7\u00A0Hanko');
+  });
+
+  it('renders nothing when showViaStops is off', () => {
+    const { container } = renderWith({}, viaDeparture);
+    expect(container.querySelector('.intermediate-stops-wrapper')).toBeNull();
+  });
+
+  it('renders nothing when the current stop is not on the trip', () => {
+    const { container } = renderWith(
+      { showViaStops: true },
+      { ...viaDeparture, stop: tripStop('matka:other') },
+    );
+    expect(container.querySelector('.intermediate-stops-wrapper')).toBeNull();
+  });
+});

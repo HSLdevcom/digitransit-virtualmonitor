@@ -5,6 +5,7 @@ import Icon from './Icon';
 import { capitalize, getDepartureDestination } from '../util/monitorUtils';
 import { useTranslation } from 'react-i18next';
 import { ConfigContext } from '../contexts';
+import { viaStopsMap } from '../util/viastops';
 import { getRenameDestinationId, trimMetroIcon } from '../util/headsignUtils';
 
 interface IRoute {
@@ -67,6 +68,67 @@ interface IProps {
   headsignsv?: string;
   headsignen?: string;
 }
+
+// Track length in characters, kept well above the widest destination column.
+const INTERMEDIATE_STOPS_MIN_CHARS = 130;
+const INTERMEDIATE_STOPS_DIVIDER = ' ― ';
+// Average glyph width relative to the nominal character width
+const NARROW_GLYPH_FACTOR = 0.6;
+
+const renderIntermediateStops = (departure: IDeparture) => {
+  const tripStops = departure.stops ?? [];
+  const currentStopIndex = tripStops.findIndex(
+    s => s.gtfsId === departure.stop?.gtfsId,
+  );
+  if (currentStopIndex < 0) {
+    return null;
+  }
+  const text = tripStops
+    .slice(currentStopIndex + 1, tripStops.length - 1)
+    .map(s => viaStopsMap.get(s.gtfsId.substring(s.gtfsId.indexOf(':') + 1)))
+    // Drop unknown stops and collapse consecutive stops with the same text
+    .filter(
+      (name, index, names): name is string =>
+        !!name && name !== names[index - 1],
+    )
+    // Join with a middle dot
+    .join('\u00A0\u00B7\u00A0');
+  if (!text) {
+    return null;
+  }
+  const unitLength = text.length + INTERMEDIATE_STOPS_DIVIDER.length;
+  // Fonts are proportional, so assume narrow glyphs to be sure the track stays
+  // wider than the visible area while it loops.
+  const copies = Math.max(
+    4,
+    Math.ceil(
+      INTERMEDIATE_STOPS_MIN_CHARS / (unitLength * NARROW_GLYPH_FACTOR),
+    ),
+  );
+  return (
+    <div className="intermediate-stops-wrapper">
+      <span
+        className="intermediate-stops-text"
+        style={
+          {
+            '--scroll-copies': copies,
+            '--scroll-duration': `${unitLength * 0.3}s`,
+          } as React.CSSProperties
+        }
+      >
+        {Array.from({ length: copies }, (_, i) => (
+          // Only the first copy is exposed to assistive technology
+          <span key={i} aria-hidden={i > 0 || undefined}>
+            {text}
+            <span className="intermediate-stops-divider">
+              {INTERMEDIATE_STOPS_DIVIDER}
+            </span>
+          </span>
+        ))}
+      </span>
+    </div>
+  );
+};
 
 const isCharacter = char => {
   return char.toLowerCase() !== char.toUpperCase();
@@ -205,6 +267,9 @@ const MonitorRow: FC<IProps> = ({
     destination = destination?.substring(0, destination.indexOf(' via'));
   }
 
+  const intermediateStopsElement = config.showViaStops
+    ? renderIntermediateStops(departure)
+    : null;
   let replaceMetroStringWithIcon = false;
   let replaceViaMetroStringWithIcon = false;
   const metroStringIdx = destination ? destination.indexOf('(M)') : -1;
@@ -287,6 +352,7 @@ const MonitorRow: FC<IProps> = ({
                       />
                     </div>
                   )}
+                  {intermediateStopsElement}
                 </div>
                 <div className="via-destination">
                   {isCancelled && <Icon img={config.alertIcon} />}
@@ -315,6 +381,7 @@ const MonitorRow: FC<IProps> = ({
                     />
                   </div>
                 )}
+                {intermediateStopsElement}
               </div>
               <div className="via-destination">
                 {isCancelled && <Icon img={config.alertIcon} />}
@@ -347,6 +414,7 @@ const MonitorRow: FC<IProps> = ({
                     />
                   </div>
                 )}
+                {intermediateStopsElement}
               </div>
               {showVia && viaSetting && (
                 <>

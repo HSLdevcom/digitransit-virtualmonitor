@@ -61,6 +61,15 @@ To access the stop monitor: http://localhost:3000/
 
 GraphQL query types are generated with GraphQL code generator. If you want to make changes to the queries, run `npm run generate` in a terminal window to watch for updates.
 
+### Via-stop names
+
+Via-stop names are shown only when the theme config in [src/monitorConfig.js](src/monitorConfig.js) has `showViaStops: true`.
+
+[src/util/viastops.ts](src/util/viastops.ts) maps PETI stop ids to via-point names and is generated from an external csv file (columns `Monitoriteksti FI` and `Pysäkkien PETI-tunnus`). Do not edit it by hand. Regenerate it by passing the CSV path as a parameter:
+
+```
+npm run generate-viastops -- path/to/file.csv
+```
 
 ## Customization
 

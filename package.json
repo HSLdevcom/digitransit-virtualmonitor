@@ -58,6 +58,7 @@
   "scripts": {
     "start-prod": "cd server && npm start",
     "generate": "graphql-codegen --watch",
+    "generate-viastops": "node scripts/generate-viastops.js",
     "start": "webpack serve --mode development",
     "build": "webpack --mode production",
     "test": "jest",

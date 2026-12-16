@@ -240,8 +240,14 @@ const MonitorRow: FC<IProps> = ({
       lineLen = -1;
     }
   }
+  const showIntermediateStops =
+    config.showViaStops && departure.showIntermediateStops !== false;
   const destinationRow = (
-    <div className="destination-row">
+    <div
+      className={cx('destination-row', {
+        'with-intermediate-stops': showIntermediateStops,
+      })}
+    >
       {destination}
       {replaceMetroStringWithIcon && (
         <div className="metro-icon">
@@ -253,9 +259,7 @@ const MonitorRow: FC<IProps> = ({
           />
         </div>
       )}
-      {config.showViaStops && departure.showIntermediateStops !== false && (
-        <IntermediateStops departure={departure} />
-      )}
+      {showIntermediateStops && <IntermediateStops departure={departure} />}
     </div>
   );
   return (

@@ -74,6 +74,7 @@ query GetDeparturesForStops($ids: [String!]!, $numberOfDepartures: Int!)
         }
       }
       stoptimes {
+        stopPositionInPattern
         stop {
           gtfsId
           code

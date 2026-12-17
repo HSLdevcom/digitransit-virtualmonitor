@@ -103,6 +103,7 @@ const Monitor: FC<IProps> = ({
   const style = {
     '--height': `${Number(windowHeight).toFixed(0)}px`,
     '--width': `${Number(windowWidth).toFixed(0)}px`,
+    '--card-duration': cards.length > 1 ? `${view.duration}s` : undefined,
     '--monitor-background-color':
       config.colors.monitorBackground || config.colors.primary,
     '--routecode-col-width': `${calculatedColumnWidth}px`,

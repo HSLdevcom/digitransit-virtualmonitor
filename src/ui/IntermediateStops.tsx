@@ -16,16 +16,15 @@ const SECONDS_PER_CHAR = 0.3;
 // Width of the fading edge of the destination column (see MonitorRowContainer.scss)
 const FADE_WIDTH_PX = 25;
 
-interface IProps {
-  departure: IDeparture;
-}
-
-const getStopsText = (departure: IDeparture): string => {
+export const getStopsText = (departure: IDeparture): string => {
   const tripStops = departure.stops ?? [];
-  const currentStopIndex = tripStops.findIndex(
-    s => s.gtfsId === departure.stop?.gtfsId,
-  );
-  if (currentStopIndex < 0) {
+  const currentStopIndex =
+    departure.stopPositionInPattern ??
+    tripStops.findIndex(s => s.gtfsId === departure.stop?.gtfsId);
+  if (
+    !tripStops[currentStopIndex] ||
+    tripStops[currentStopIndex].gtfsId !== departure.stop?.gtfsId
+  ) {
     return '';
   }
   return (
@@ -45,12 +44,7 @@ const getStopsText = (departure: IDeparture): string => {
  * repeated so the track is always wider than the visible area; the CSS
  * animation shifts the track by exactly one copy per loop.
  */
-const IntermediateStops: FC<IProps> = ({ departure }) => {
-  const text = getStopsText(departure);
-  return text ? <StopsTrack text={text} /> : null;
-};
-
-const StopsTrack: FC<{ text: string }> = ({ text }) => {
+const IntermediateStops: FC<{ text: string }> = ({ text }) => {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const namesRef = useRef<HTMLSpanElement>(null);
   const [overflowing, setOverflowing] = useState(false);

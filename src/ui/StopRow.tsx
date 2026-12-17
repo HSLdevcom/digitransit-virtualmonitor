@@ -86,8 +86,10 @@ const StopRow: FC<IProps> = ({
 
   const combinedPatterns = uniqWith(stopPatterns);
 
-  const isDefaultSettings =
-    isEqual(defaultSettings, stop.settings) || !stop.settings;
+  const isDefaultSettings = isEqual(defaultSettings, {
+    ...defaultSettings,
+    ...stop.settings,
+  });
 
   const moveBetweenColumns = getLayout(stop.layout).isDoubleView;
   const alternateIcon = config.modeIcons.postfix;

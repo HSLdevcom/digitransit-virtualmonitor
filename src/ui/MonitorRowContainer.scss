@@ -531,7 +531,7 @@ $preview-grid-divider: 2px;
               opacity: 0.75;
 
               &.scrolling {
-                animation: intermediate-stops-scroll var(--scroll-duration, 10s) linear infinite;
+                animation: intermediate-stops-scroll min(var(--scroll-duration), var(--card-duration, var(--scroll-duration))) linear infinite;
 
                 @media (prefers-reduced-motion: reduce) {
                   animation: none;

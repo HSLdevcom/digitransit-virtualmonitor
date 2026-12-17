@@ -5,7 +5,7 @@ import Icon from './Icon';
 import { capitalize, getDepartureDestination } from '../util/monitorUtils';
 import { useTranslation } from 'react-i18next';
 import { ConfigContext } from '../contexts';
-import IntermediateStops from './IntermediateStops';
+import IntermediateStops, { getStopsText } from './IntermediateStops';
 import { getRenameDestinationId, trimMetroIcon } from '../util/headsignUtils';
 
 interface IRoute {
@@ -44,6 +44,7 @@ export interface IDeparture {
   realtime: boolean;
   pickupType: string;
   stop: IStop;
+  stopPositionInPattern?: number;
   stops: Array<IStop>;
   combinedPattern?: string;
   showStopNumber: boolean;
@@ -240,12 +241,14 @@ const MonitorRow: FC<IProps> = ({
       lineLen = -1;
     }
   }
-  const showIntermediateStops =
-    config.showViaStops && departure.showIntermediateStops !== false;
+  const intermediateStops =
+    config.showViaStops && departure.showIntermediateStops !== false
+      ? getStopsText(departure)
+      : '';
   const destinationRow = (
     <div
       className={cx('destination-row', {
-        'with-intermediate-stops': showIntermediateStops,
+        'with-intermediate-stops': !!intermediateStops,
       })}
     >
       {destination}
@@ -259,7 +262,7 @@ const MonitorRow: FC<IProps> = ({
           />
         </div>
       )}
-      {showIntermediateStops && <IntermediateStops departure={departure} />}
+      {intermediateStops && <IntermediateStops text={intermediateStops} />}
     </div>
   );
   return (

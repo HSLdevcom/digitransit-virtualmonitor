@@ -133,8 +133,8 @@ describe('intermediate stops', () => {
     stops: [
       tripStop('matka:A'),
       tripStop('matka:FSR:Quay:33714'),
-      tripStop('matka:FSR:Quay:33732'),
       tripStop('matka:unknown'),
+      tripStop('matka:FSR:Quay:33732'),
       tripStop('matka:FSR:Quay:28697'),
       tripStop('matka:FSR:Quay:28591'),
     ],
@@ -152,6 +152,53 @@ describe('intermediate stops', () => {
     expect(first?.textContent).toContain('Hanko\u00A0\u00B7\u00A0Forssa');
     expect(first?.textContent).not.toContain('Fiskars');
     expect(first?.textContent).not.toContain('Hanko\u00A0\u00B7\u00A0Hanko');
+  });
+
+  it('starts after the current visit to a repeated stop', () => {
+    const { stop, stops } = viaDeparture;
+    const { container } = renderWith(
+      { showViaStops: true },
+      {
+        ...viaDeparture,
+        stops: [stop, stops[1], stop, stops[4], stops[5]],
+        stopPositionInPattern: 2,
+      },
+    );
+    expect(
+      container.querySelector('.intermediate-stops-text span span')
+        ?.textContent,
+    ).toBe('Forssa');
+  });
+
+  it('keeps the regular via layout when no intermediate stops map', () => {
+    const { container } = renderWith(
+      { showViaStops: true },
+      {
+        ...viaDeparture,
+        showVia: true,
+        headsignfi: 'Turku via Salo',
+        stops: [
+          viaDeparture.stop,
+          tripStop('matka:unknown'),
+          tripStop('matka:B'),
+        ],
+      },
+    );
+    expect(container.querySelector('.via-destination')).toHaveTextContent(
+      'Salo',
+    );
+    expect(container.querySelector('.destination-row')).not.toHaveClass(
+      'with-intermediate-stops',
+    );
+  });
+
+  it('respects the per-stop opt-out even when the theme enables stops', () => {
+    const { container } = renderWith(
+      { showViaStops: true },
+      { ...viaDeparture, showIntermediateStops: false },
+    );
+    expect(container.querySelector('.intermediate-stops-wrapper')).toBeNull();
+    expect(container.querySelector('.with-intermediate-stops')).toBeNull();
   });
 
   it('shows a static single copy when the list fits', () => {

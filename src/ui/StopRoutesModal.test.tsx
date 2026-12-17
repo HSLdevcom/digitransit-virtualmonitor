@@ -2,6 +2,7 @@ import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MockedProvider } from '@apollo/client/testing';
 import StopRoutesModal, { defaultSettings } from './StopRoutesModal';
+import StopRow from './StopRow';
 import { ConfigContext } from '../contexts';
 
 const mockConfig = {
@@ -34,13 +35,38 @@ const mockCombinedPatterns = ['HSL:1234:55:Kamppi', 'HSL:1234:56:Pasila'];
 const mockLanguages = ['fi', 'en'];
 const mocks = [];
 
+describe('StopRow settings indicator', () => {
+  it.each([false, true])(
+    'treats missing defaults as unchanged with showViaStops=%s',
+    showViaStops => {
+      const legacySettings = { ...defaultSettings };
+      delete legacySettings.showIntermediateStops;
+      const row = (settings: typeof defaultSettings) => (
+        <ConfigContext.Provider value={{ ...mockConfig, showViaStops }}>
+          <StopRow
+            side="left"
+            stop={{ ...mockStop, layout: 1, mode: 'BUS', settings }}
+            languages={mockLanguages}
+            onStopDelete={jest.fn()}
+            onStopMove={jest.fn()}
+          />
+        </ConfigContext.Provider>
+      );
+      const { rerender } = render(row(legacySettings));
+      expect(screen.queryByText('settingsChanged')).not.toBeInTheDocument();
+      rerender(row({ ...legacySettings, showStopNumber: true }));
+      expect(screen.getByText('settingsChanged')).toBeInTheDocument();
+    },
+  );
+});
+
 describe('StopRoutesModal', () => {
   const closeModal = jest.fn();
 
-  const renderComponent = (props = {}) =>
+  const renderComponent = (props = {}, config = {}) =>
     render(
       <MockedProvider mocks={mocks}>
-        <ConfigContext.Provider value={mockConfig}>
+        <ConfigContext.Provider value={{ ...mockConfig, ...config }}>
           <StopRoutesModal
             showModal={true}
             stop={mockStop}
@@ -79,6 +105,21 @@ describe('StopRoutesModal', () => {
       screen.getByLabelText('showEndOfLine', { exact: false }),
     ).toBeInTheDocument();
     expect(screen.getByLabelText('via', { exact: false })).toBeInTheDocument();
+  });
+
+  it('defaults legacy settings to checked and saves the first opt-out', () => {
+    const legacySettings = { ...defaultSettings };
+    delete legacySettings.showIntermediateStops;
+    renderComponent({ stopSettings: legacySettings }, { showViaStops: true });
+    const checkbox = screen.getByRole('checkbox', {
+      name: 'show showIntermediateStops',
+    });
+    expect(checkbox).toBeChecked();
+    fireEvent.click(checkbox);
+    fireEvent.click(screen.getByRole('button', { name: /save/i }));
+    expect(closeModal).toHaveBeenCalledWith(
+      expect.objectContaining({ showIntermediateStops: false }),
+    );
   });
 
   it('calls closeModal with null when close button is clicked', () => {

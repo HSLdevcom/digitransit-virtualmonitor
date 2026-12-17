@@ -32,11 +32,9 @@ const getStopsText = (departure: IDeparture): string => {
     tripStops
       .slice(currentStopIndex + 1, tripStops.length - 1)
       .map(s => viaStopsMap.get(s.gtfsId.substring(s.gtfsId.indexOf(':') + 1)))
-      // Drop unknown stops and collapse consecutive stops with the same text
-      .filter(
-        (name, index, names): name is string =>
-          !!name && name !== names[index - 1],
-      )
+      // Drop unknown stops first, then collapse consecutive same-text stops
+      .filter((name): name is string => !!name)
+      .filter((name, index, names) => name !== names[index - 1])
       .join(STOP_SEPARATOR)
   );
 };

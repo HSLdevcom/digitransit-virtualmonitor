@@ -492,11 +492,17 @@ $preview-grid-divider: 2px;
           display: flex;
           justify-content: flex-start;
           align-items: center;
-          flex: 0 1 auto;
+          flex: 0 0 auto;
           min-width: 0;
 
+          // Clip long destination text so it can't overlap the via text
+          overflow: hidden;
+
           &.with-intermediate-stops {
-            flex: 1;
+            // Grows into free space but never shrinks below the destination
+            // text; the stops wrapper (overflow hidden) absorbs the squeeze
+            flex: 1 0 0;
+            min-width: min-content;
           }
 
           .metro-icon {
@@ -509,6 +515,12 @@ $preview-grid-divider: 2px;
             flex: 1;
             overflow: hidden;
             min-width: 0;
+
+            // Zero intrinsic width so the stops text doesn't widen the row's
+            // min-content; the wrapper only takes the leftover space and the
+            // text scrolls when it doesn't fit
+            width: 0;
+            contain: inline-size;
             display: flex;
             margin-left: 0.6em;
 
@@ -558,6 +570,9 @@ $preview-grid-divider: 2px;
           font-size: smaller;
           white-space: pre;
           display: flex;
+          flex: 0 1 auto;
+          min-width: 0;
+          overflow: hidden;
 
           .metro-icon-small {
             position: relative;

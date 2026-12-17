@@ -20,7 +20,7 @@ jobs:
     strategy:
       matrix:
         node-version:
-          - 25.9.0
+          - 26
 
     steps:
       - name: Checkout

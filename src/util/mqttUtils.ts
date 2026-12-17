@@ -1,4 +1,4 @@
-import mqtt from 'mqtt/dist/mqtt';
+import { connect } from 'mqtt';
 import settings from './realTimeUtils';
 import { DateTime } from 'luxon';
 import { sortAndFilter } from '../util/monitorUtils';
@@ -28,7 +28,7 @@ export const startMqtt = (routes, setState, setClient, topicRef, cancelRef) => {
   if (!feed || !settings[feed]) {
     return Promise.resolve(null);
   }
-  const client = mqtt.connect(settings[feed].mqtt);
+  const client = connect(settings[feed].mqtt);
   setState({
     client: client,
   });

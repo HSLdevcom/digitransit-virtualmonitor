@@ -1,4 +1,4 @@
-FROM node:25.9.0-alpine AS build
+FROM node:26-alpine AS build
 
 RUN apk update
 RUN apk add git

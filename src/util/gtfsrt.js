@@ -32,7 +32,7 @@ FeedHeader._readField = function (tag, obj, pbf) {
 };
 FeedHeader.write = function (obj, pbf) {
     if (obj.gtfs_realtime_version) pbf.writeStringField(1, obj.gtfs_realtime_version);
-    if (obj.incrementality != undefined && obj.incrementality !== {"value":0,"options":{}}) pbf.writeVarintField(2, obj.incrementality);
+    if (obj.incrementality != undefined) pbf.writeVarintField(2, obj.incrementality);
     if (obj.timestamp) pbf.writeVarintField(3, obj.timestamp);
 };
 
@@ -128,7 +128,7 @@ TripUpdate.StopTimeUpdate.write = function (obj, pbf) {
     if (obj.stop_id) pbf.writeStringField(4, obj.stop_id);
     if (obj.arrival) pbf.writeMessage(2, TripUpdate.StopTimeEvent.write, obj.arrival);
     if (obj.departure) pbf.writeMessage(3, TripUpdate.StopTimeEvent.write, obj.departure);
-    if (obj.schedule_relationship != undefined && obj.schedule_relationship !== {"value":0,"options":{}}) pbf.writeVarintField(5, obj.schedule_relationship);
+    if (obj.schedule_relationship != undefined) pbf.writeVarintField(5, obj.schedule_relationship);
 };
 
 TripUpdate.StopTimeUpdate.ScheduleRelationship = {
@@ -170,7 +170,7 @@ VehiclePosition.write = function (obj, pbf) {
     if (obj.position) pbf.writeMessage(2, Position.write, obj.position);
     if (obj.current_stop_sequence) pbf.writeVarintField(3, obj.current_stop_sequence);
     if (obj.stop_id) pbf.writeStringField(7, obj.stop_id);
-    if (obj.current_status != undefined && obj.current_status !== {"value":2,"options":{}}) pbf.writeVarintField(4, obj.current_status);
+    if (obj.current_status != undefined) pbf.writeVarintField(4, obj.current_status);
     if (obj.timestamp) pbf.writeVarintField(5, obj.timestamp);
     if (obj.congestion_level) pbf.writeVarintField(6, obj.congestion_level);
     if (obj.occupancy_status) pbf.writeVarintField(9, obj.occupancy_status);
@@ -264,8 +264,8 @@ Alert._readField = function (tag, obj, pbf) {
 Alert.write = function (obj, pbf) {
     if (obj.active_period) for (var i = 0; i < obj.active_period.length; i++) pbf.writeMessage(1, TimeRange.write, obj.active_period[i]);
     if (obj.informed_entity) for (i = 0; i < obj.informed_entity.length; i++) pbf.writeMessage(5, EntitySelector.write, obj.informed_entity[i]);
-    if (obj.cause != undefined && obj.cause !== {"value":1,"options":{}}) pbf.writeVarintField(6, obj.cause);
-    if (obj.effect != undefined && obj.effect !== {"value":8,"options":{}}) pbf.writeVarintField(7, obj.effect);
+    if (obj.cause != undefined) pbf.writeVarintField(6, obj.cause);
+    if (obj.effect != undefined) pbf.writeVarintField(7, obj.effect);
     if (obj.url) pbf.writeMessage(8, TranslatedString.write, obj.url);
     if (obj.header_text) pbf.writeMessage(10, TranslatedString.write, obj.header_text);
     if (obj.description_text) pbf.writeMessage(11, TranslatedString.write, obj.description_text);

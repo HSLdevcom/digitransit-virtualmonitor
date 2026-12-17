@@ -41,9 +41,10 @@ const StopRoutesModal: FC<Props> = props => {
   const config = useContext(ConfigContext);
   const [t] = useTranslation();
   const [showInputs, setShowInputs] = useState(false);
-  const [settings, setSettings] = useState(
-    props.stopSettings || defaultSettings,
-  );
+  const [settings, setSettings] = useState({
+    ...defaultSettings,
+    ...props.stopSettings,
+  });
 
   const [renamings, setRenamings] = useState(
     props.stopSettings?.renamedDestinations || [],

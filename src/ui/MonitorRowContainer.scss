@@ -510,8 +510,10 @@ $preview-grid-divider: 2px;
             display: flex;
             margin: 0 3px;
           }
+        }
 
-          .intermediate-stops-wrapper {
+        // Used both in the destination row and in the via line
+        .intermediate-stops-wrapper {
             flex: 1;
             overflow: hidden;
             min-width: 0;
@@ -553,7 +555,6 @@ $preview-grid-divider: 2px;
               }
             }
           }
-        }
 
         white-space: nowrap;
         overflow: hidden;

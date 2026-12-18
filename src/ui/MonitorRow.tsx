@@ -245,10 +245,29 @@ const MonitorRow: FC<IProps> = ({
     config.showViaStops && departure.showIntermediateStops !== false
       ? getStopsText(departure)
       : '';
+  const stopsNode = intermediateStops ? (
+    <IntermediateStops text={intermediateStops} />
+  ) : null;
+  const inlineVia =
+    showVia && viaSetting ? (
+      <div className="via-destination">
+        {' '.concat(viaDestination)}
+        {replaceViaMetroStringWithIcon && (
+          <div className="metro-icon-small">
+            <Icon
+              img={'subway'}
+              height={12}
+              width={12}
+              color={config.modeIcons.colors['mode-subway']}
+            />
+          </div>
+        )}
+      </div>
+    ) : null;
   const destinationRow = (
     <div
       className={cx('destination-row', {
-        'with-intermediate-stops': !!intermediateStops,
+        'with-intermediate-stops': !isTwoRow && !!intermediateStops,
       })}
     >
       {destination}
@@ -262,7 +281,8 @@ const MonitorRow: FC<IProps> = ({
           />
         </div>
       )}
-      {intermediateStops && <IntermediateStops text={intermediateStops} />}
+      {!isTwoRow && inlineVia}
+      {!isTwoRow && stopsNode}
     </div>
   );
   return (
@@ -333,29 +353,13 @@ const MonitorRow: FC<IProps> = ({
                     />
                   </div>
                 )}
+                {stopsNode}
               </div>
             </>
           ) : (
             <>
               {isCancelled && <Icon img={config.alertIcon} />}
               {destinationRow}
-              {showVia && viaSetting && (
-                <>
-                  <div className="via-destination">
-                    {' '.concat(viaDestination)}
-                    {replaceViaMetroStringWithIcon && (
-                      <div className="metro-icon-small">
-                        <Icon
-                          img={'subway'}
-                          height={12}
-                          width={12}
-                          color={config.modeIcons.colors['mode-subway']}
-                        />
-                      </div>
-                    )}
-                  </div>
-                </>
-              )}
             </>
           )}
         </div>

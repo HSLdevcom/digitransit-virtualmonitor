@@ -203,7 +203,20 @@ export function getLoginUri(configName) {
   }
 }
 
-export const getRouteCodeColumnWidth = (departures, view, fontSize, config) => {
+// How much taller letters are compared to width
+const fontHeightWidthRatio = 1.6;
+
+/*
+  Width of the route code column in em, so that it scales with the font size
+  of the rows it is used in. hiddenLeftRows is the number of left column rows
+  covered by an alert.
+*/
+export const getRouteCodeColumnWidth = (
+  departures,
+  view,
+  config,
+  hiddenLeftRows = 0,
+) => {
   const { leftColumnCount, rightColumnCount, isDoubleView } = getLayout(
     view.layout,
   );
@@ -211,7 +224,7 @@ export const getRouteCodeColumnWidth = (departures, view, fontSize, config) => {
   const { leftRows, rightRows } = getDepartureRows(
     departures[0],
     departures[1],
-    leftColumnCount,
+    leftColumnCount - hiddenLeftRows,
     rightColumnCount,
     isDoubleView,
   );
@@ -231,7 +244,5 @@ export const getRouteCodeColumnWidth = (departures, view, fontSize, config) => {
     minimumRouteCodeLength,
   );
 
-  // How much taller letters are compared to width
-  const fontHeightWidthRatio = 1.6;
-  return (fontSize / fontHeightWidthRatio) * longestRouteCodeLength;
+  return longestRouteCodeLength / fontHeightWidthRatio;
 };

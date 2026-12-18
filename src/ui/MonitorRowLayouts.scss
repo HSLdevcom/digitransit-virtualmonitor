@@ -3,6 +3,11 @@
 /* ********* (also used in preview if preview properties are not defined) ********* */
 
 $routecode-col-width: var(--routecode-col-width);
+
+// In em, so it scales with the font size of the rows it is used in. The
+// minimum keeps room for the column title ("Linja", "Linje", "Route") in the
+// 3.2vh header font.
+$landscape-routecode-col-width: max(var(--routecode-col-width-em), 9.6vh);
 $calculated-font-size: var(--font-size);
 $tightened-font-size: var(--tightened-font-size);
 
@@ -15,7 +20,7 @@ $tightened-font-size: var(--tightened-font-size);
 }
 
 /* ********* 4 rows ********* */
-$rows4-1st-col-width: 31vh;
+$rows4-1st-col-width: $landscape-routecode-col-width;
 
 .rows4 .grid-row {
   grid-template-columns: $rows4-1st-col-width 1fr 36vh;
@@ -40,7 +45,7 @@ $rows4-1st-col-width: 31vh;
 }
 
 /* ********* 8 rows ********* */
-$rows8-1st-col-width: 28vh;
+$rows8-1st-col-width: $landscape-routecode-col-width;
 
 .rows8 .grid-row {
   grid-template-columns: $rows8-1st-col-width 1fr 25vh;
@@ -60,7 +65,7 @@ $rows8-1st-col-width: 28vh;
 }
 
 /* ********* 12 rows ********* */
-$rows12-1st-col-width: 22vh;
+$rows12-1st-col-width: $landscape-routecode-col-width;
 
 .rows12 .grid-row {
   font-size: calc((#{var(--height)} - 30vh) / 17);
@@ -82,7 +87,7 @@ $rows12-1st-col-width: 22vh;
 /* ****************** 2 columns ****************** */
 
 /* ********* 4 rows ********* */
-$rows4-2col-1st-col-width: 31vh;
+$rows4-2col-1st-col-width: $landscape-routecode-col-width;
 
 .rows4.two-cols .grid-row {
   grid-template-columns: $rows4-2col-1st-col-width 1fr 19vh;
@@ -101,7 +106,7 @@ $rows4-2col-1st-col-width: 31vh;
 }
 
 /* ********* 8 rows ********* */
-$rows8-2col-1st-col-width: 28vh;
+$rows8-2col-1st-col-width: $landscape-routecode-col-width;
 
 .rows8.two-cols .grid-row {
   grid-template-columns: $rows8-2col-1st-col-width 1fr 18vh;
@@ -116,7 +121,7 @@ $rows8-2col-1st-col-width: 28vh;
 }
 
 /* ********* 12 rows ********* */
-$rows12-2col-1st-col-width: 17vh;
+$rows12-2col-1st-col-width: $landscape-routecode-col-width;
 
 .rows12.two-cols .grid-row {
   grid-template-columns: $rows12-2col-1st-col-width 1fr 18vh;
@@ -287,8 +292,12 @@ $rows24-portrait-1st-col-width: $routecode-col-width;
 /* ****************************************** Preview layouts ****************************************** */
 
 .preview {
+  // Room for the column title in the 16px header font
+  $p-landscape-routecode-col-width: max(var(--routecode-col-width-em), 48px);
+
   /* ********* Preview 4 rows ********* */
-  $p-rows4-first-column-width: 120px;
+  // Room for two characters of the larger 46px font used for short codes
+  $p-rows4-first-column-width: max(var(--routecode-col-width-em), 58px);
 
   .rows4 .grid-row {
     grid-template-columns: $p-rows4-first-column-width 1fr 100px;
@@ -327,7 +336,7 @@ $rows24-portrait-1st-col-width: $routecode-col-width;
   }
 
   /* ********* Preview 8 rows ********* */
-  $p-rows8-first-column-width: 100px;
+  $p-rows8-first-column-width: $p-landscape-routecode-col-width;
 
   .rows8 .grid-row {
     grid-template-columns: $p-rows8-first-column-width 1fr 70px;
@@ -347,7 +356,7 @@ $rows24-portrait-1st-col-width: $routecode-col-width;
   }
 
   /* ********* Preview 12 rows ********* */
-  $p-rows12-first-column-width: 70px;
+  $p-rows12-first-column-width: $p-landscape-routecode-col-width;
 
   .rows12 .grid-row {
     grid-template-columns: $p-rows12-first-column-width 1fr 60px;
@@ -370,7 +379,7 @@ $rows24-portrait-1st-col-width: $routecode-col-width;
   /* *************************** Preview: 2 columns *************************** */
 
   /* ********* Preview: 2 columns, 4 rows ********* */
-  $p-rows4-first-column-width: 65px;
+  $p-rows4-first-column-width: max(var(--routecode-col-width-em), 58px);
 
   .rows4.two-cols .grid-row {
     grid-template-columns: $p-rows4-first-column-width 1fr 60px;
@@ -393,7 +402,7 @@ $rows24-portrait-1st-col-width: $routecode-col-width;
   }
 
   /* ********* Preview: 2 columns, 8 rows ********* */
-  $p-2col-rows8-first-column-width: 80px;
+  $p-2col-rows8-first-column-width: $p-landscape-routecode-col-width;
 
   .rows8.two-cols .grid-row {
     grid-template-columns: $p-2col-rows8-first-column-width 1fr 60px;

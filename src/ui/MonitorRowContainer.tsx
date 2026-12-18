@@ -2,8 +2,9 @@
 import React, { FC } from 'react';
 import MonitorRow, { IDeparture } from './MonitorRow';
 import cx from 'classnames';
-import { formatDate, setDate, formattedDateTimeFromSeconds } from '../time';
+import { formatDate, formattedDateTimeFromSeconds } from '../time';
 import { getLayout } from '../util/getResources';
+import { getDepartureRows } from '../util/departureRows';
 import { IClosedStop } from '../util/Interfaces';
 import { useTranslation } from 'react-i18next';
 import { stoptimeSpecificDepartureId } from '../util/monitorUtils';
@@ -28,107 +29,6 @@ const hasColumn = value => value === false;
 
 const isWithoutRouteColumn = (stops: Array<any>) =>
   stops.every(s => (s.settings?.showRouteColumn ?? true) === false);
-
-const isSameDate = (departure: IDeparture, nextDay) => {
-  if (!departure) {
-    return false;
-  }
-  const depDate = new Date(
-    (departure.realtimeDeparture + departure.serviceDay) * 1000,
-  );
-
-  return depDate.getDate() === nextDay.getDate();
-};
-
-/*
-  Formats rows for a single column
-  Returns a list of rows, date of last row and the index of remaining departures
-*/
-const formatSingleColumnData = (
-  departures: IDeparture[],
-  nRows: number,
-  date: number,
-  departuresIndex: number,
-  currentLang: string,
-) => {
-  let lastWasDayDivider = false;
-  const rows = Array(nRows)
-    .fill(null)
-    .map((_, rowIndex) => {
-      const departure = departures[departuresIndex];
-      const isFirst = rowIndex === 0 || lastWasDayDivider;
-      const isLastRow = rowIndex === nRows - 1;
-      if (departure) {
-        if (isSameDate(departure, setDate(date))) {
-          departuresIndex++;
-          lastWasDayDivider = false;
-          return { departure, dayDivider: null, isFirst };
-        } else if (!isLastRow) {
-          // if next departure is on a different day, add day divider
-          // unless it's the last row of the column
-          date++;
-          lastWasDayDivider = true;
-          return {
-            departure: null,
-            dayDivider: formatDate(setDate(date), currentLang),
-            isFirst,
-          };
-        }
-      }
-      // if no more departures, return empty rows
-      lastWasDayDivider = false;
-      return { departure: null, dayDivider: null, isFirst };
-    });
-  return { rows, date, departuresIndex };
-};
-
-// Processess rows for a monitor containing a single stop view
-const formatSingleViewData = (
-  departures: IDeparture[],
-  leftColumnSize: number,
-  rightColumnSize: number,
-  currentLang: string,
-) => {
-  const {
-    rows: leftRows,
-    date,
-    departuresIndex,
-  } = formatSingleColumnData(departures, leftColumnSize, 0, 0, currentLang);
-  const { rows: rightRows } = formatSingleColumnData(
-    departures,
-    rightColumnSize,
-    date as number,
-    departuresIndex as number,
-    currentLang,
-  );
-
-  return { leftRows, rightRows };
-};
-
-// Processes rows for a double view monitor (where right side has dedicated departures)
-const formatDoubleViewData = (
-  departuresLeft: IDeparture[],
-  departuresRight: IDeparture[],
-  leftColumnSize: number,
-  rightColumnSize: number,
-  currentLang: string,
-) => {
-  const { rows: leftRows } = formatSingleColumnData(
-    departuresLeft,
-    leftColumnSize,
-    0,
-    0,
-    currentLang,
-  );
-  const { rows: rightRows } = formatSingleColumnData(
-    departuresRight,
-    rightColumnSize,
-    0,
-    0,
-    currentLang,
-  );
-  return { leftRows, rightRows };
-};
 
 const MonitorRowContainer: FC<IProps> = ({
   viewId,
@@ -161,20 +61,15 @@ const MonitorRowContainer: FC<IProps> = ({
   if (alertComponent && layout < 12) {
     leftColumnCountWithAlerts -= alertRowSpan;
   }
-  const { leftRows, rightRows } = isDoubleView
-    ? formatDoubleViewData(
-        departuresLeft,
-        departuresRight,
-        leftColumnCountWithAlerts,
-        rightColumnCount,
-        currentLang,
-      )
-    : formatSingleViewData(
-        departuresLeft,
-        leftColumnCountWithAlerts,
-        rightColumnCount,
-        currentLang,
-      );
+  const { leftRows, rightRows } = getDepartureRows(
+    departuresLeft,
+    departuresRight,
+    leftColumnCountWithAlerts,
+    rightColumnCount,
+    isDoubleView,
+  );
+  const formatDayDivider = (dayDivider: Date | null) =>
+    dayDivider ? formatDate(dayDivider, currentLang) : undefined;
 
   const leftColumn = leftRows.map(({ departure, dayDivider, isFirst }, i) => (
     <MonitorRow
@@ -194,7 +89,7 @@ const MonitorRowContainer: FC<IProps> = ({
       alertState={alertState}
       stops={leftStops}
       currentLang={currentLang}
-      dayForDivider={dayDivider}
+      dayForDivider={formatDayDivider(dayDivider)}
       showMinutes={showMinutes || 0}
       withoutRouteColumn={leftWithoutRouteColumn}
     />
@@ -218,7 +113,7 @@ const MonitorRowContainer: FC<IProps> = ({
       alertState={alertState}
       stops={isDoubleView ? rightStops : leftStops}
       currentLang={currentLang}
-      dayForDivider={dayDivider}
+      dayForDivider={formatDayDivider(dayDivider)}
       showMinutes={showMinutes || 0}
       withoutRouteColumn={rightWithoutRouteColumn}
     />

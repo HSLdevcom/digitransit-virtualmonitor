@@ -1,3 +1,5 @@
+import { getDepartureRows } from './departureRows';
+
 interface ILayout {
   leftColumnCount: number;
   rightColumnCount: number;
@@ -202,11 +204,21 @@ export function getLoginUri(configName) {
 }
 
 export const getRouteCodeColumnWidth = (departures, view, fontSize, config) => {
-  const { leftColumnCount, rightColumnCount } = getLayout(view.layout);
+  const { leftColumnCount, rightColumnCount, isDoubleView } = getLayout(
+    view.layout,
+  );
 
-  const departuresOnScreen = departures[0]
-    .slice(0, leftColumnCount)
-    .concat(departures[1].slice(0, rightColumnCount));
+  const { leftRows, rightRows } = getDepartureRows(
+    departures[0],
+    departures[1],
+    leftColumnCount,
+    rightColumnCount,
+    isDoubleView,
+  );
+  const departuresOnScreen = leftRows
+    .concat(rightRows)
+    .map(row => row.departure)
+    .filter(Boolean);
 
   const minimumRouteCodeLength = 3; // Minimum length to allow space for the column title.
 

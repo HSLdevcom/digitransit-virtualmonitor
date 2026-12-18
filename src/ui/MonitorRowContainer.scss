@@ -491,7 +491,7 @@ $preview-grid-divider: 2px;
         .destination-row {
           display: flex;
           justify-content: flex-start;
-          align-items: center;
+          align-items: baseline;
           flex: 0 0 auto;
           min-width: 0;
 
@@ -508,6 +508,7 @@ $preview-grid-divider: 2px;
           .metro-icon {
             position: relative;
             display: flex;
+            align-self: center;
             margin: 0 3px;
           }
         }

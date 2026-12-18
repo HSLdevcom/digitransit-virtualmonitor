@@ -492,6 +492,18 @@ $preview-grid-divider: 2px;
           display: flex;
           justify-content: flex-start;
           align-items: center;
+          flex: 0 0 auto;
+          min-width: 0;
+
+          // Clip long destination text so it can't overlap the via text
+          overflow: hidden;
+
+          &.with-intermediate-stops {
+            // Grows into free space but never shrinks below the destination
+            // text; the stops wrapper (overflow hidden) absorbs the squeeze
+            flex: 1 0 0;
+            min-width: min-content;
+          }
 
           .metro-icon {
             position: relative;
@@ -499,6 +511,50 @@ $preview-grid-divider: 2px;
             margin: 0 3px;
           }
         }
+
+        // Used both in the destination row and in the via line
+        .intermediate-stops-wrapper {
+            flex: 1;
+            overflow: hidden;
+            min-width: 0;
+
+            // Zero intrinsic width so the stops text doesn't widen the row's
+            // min-content; the wrapper only takes the leftover space and the
+            // text scrolls when it doesn't fit
+            width: 0;
+            contain: inline-size;
+            display: flex;
+            margin-left: 0.6em;
+
+            .intermediate-stops-text {
+              display: inline-block;
+              white-space: nowrap;
+              font-size: smaller;
+              opacity: 0.75;
+
+              &.scrolling {
+                animation: intermediate-stops-scroll min(var(--scroll-duration), var(--card-duration, var(--scroll-duration))) linear infinite;
+
+                @media (prefers-reduced-motion: reduce) {
+                  animation: none;
+                  display: block;
+                  min-width: 0;
+                  overflow: hidden;
+                  text-overflow: ellipsis;
+
+                  // Without motion the repeated copies are only clutter
+                  > span:not(:first-child),
+                  .intermediate-stops-divider {
+                    display: none;
+                  }
+                }
+              }
+
+              .intermediate-stops-divider {
+                opacity: 0.4;
+              }
+            }
+          }
 
         white-space: nowrap;
         overflow: hidden;
@@ -515,6 +571,9 @@ $preview-grid-divider: 2px;
           font-size: smaller;
           white-space: pre;
           display: flex;
+          flex: 0 1 auto;
+          min-width: 0;
+          overflow: hidden;
 
           .metro-icon-small {
             position: relative;
@@ -646,6 +705,16 @@ $preview-grid-divider: 2px;
     -moz-transform: translateX(#{var(--animationWidth)});
     -webkit-transform: translateX(#{var(--animationWidth)});
     transform: translateX(#{var(--animationWidth)});
+  }
+}
+
+@keyframes intermediate-stops-scroll {
+  0% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(calc(-100% / var(--scroll-copies, 2)));
   }
 }
 

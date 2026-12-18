@@ -33,6 +33,7 @@ export const defaultSettings = {
   timeShift: 0,
   renamedDestinations: [],
   showVia: true,
+  showIntermediateStops: true,
   showRouteColumn: true,
 };
 
@@ -40,9 +41,10 @@ const StopRoutesModal: FC<Props> = props => {
   const config = useContext(ConfigContext);
   const [t] = useTranslation();
   const [showInputs, setShowInputs] = useState(false);
-  const [settings, setSettings] = useState(
-    props.stopSettings || defaultSettings,
-  );
+  const [settings, setSettings] = useState({
+    ...defaultSettings,
+    ...props.stopSettings,
+  });
 
   const [renamings, setRenamings] = useState(
     props.stopSettings?.renamedDestinations || [],
@@ -57,29 +59,7 @@ const StopRoutesModal: FC<Props> = props => {
   });
 
   const checkShowSetting = setting => {
-    let newSettings;
-    if (setting === 'showStopNumber') {
-      newSettings = {
-        ...settings,
-        showStopNumber: !settings.showStopNumber,
-      };
-    } else if (setting === 'showEndOfLine') {
-      newSettings = {
-        ...settings,
-        showEndOfLine: !settings.showEndOfLine,
-      };
-    } else if (setting === 'showVia') {
-      newSettings = {
-        ...settings,
-        showVia: !settings.showVia,
-      };
-    } else if (setting === 'showRouteColumn') {
-      newSettings = {
-        ...settings,
-        showRouteColumn: !settings.showRouteColumn,
-      };
-    }
-    setSettings(newSettings);
+    setSettings({ ...settings, [setting]: !settings[setting] });
   };
 
   const checkHiddenRoute = option => {
@@ -202,7 +182,11 @@ const StopRoutesModal: FC<Props> = props => {
     'showStopNumber',
     'showEndOfLine',
     'showVia',
+    'showIntermediateStops',
   ] as const;
+  const visibleSettings = showSettings.filter(
+    s => s !== 'showIntermediateStops' || config.showViaStops,
+  );
 
   return (
     <Modal
@@ -242,7 +226,7 @@ const StopRoutesModal: FC<Props> = props => {
         </div>
         <fieldset className="section-margin-large">
           <legend>{t('show')}</legend>
-          {showSettings.map(setting => {
+          {visibleSettings.map(setting => {
             return (
               <React.Fragment key={`setting-${setting}`}>
                 <Checkbox

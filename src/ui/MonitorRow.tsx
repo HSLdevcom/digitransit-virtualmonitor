@@ -5,6 +5,7 @@ import Icon from './Icon';
 import { capitalize, getDepartureDestination } from '../util/monitorUtils';
 import { useTranslation } from 'react-i18next';
 import { ConfigContext } from '../contexts';
+import IntermediateStops, { getStopsText } from './IntermediateStops';
 import { getRenameDestinationId, trimMetroIcon } from '../util/headsignUtils';
 
 interface IRoute {
@@ -43,10 +44,12 @@ export interface IDeparture {
   realtime: boolean;
   pickupType: string;
   stop: IStop;
+  stopPositionInPattern?: number;
   stops: Array<IStop>;
   combinedPattern?: string;
   showStopNumber: boolean;
   showVia: boolean;
+  showIntermediateStops?: boolean;
   renameID?: string;
   vehicleMode: string;
 }
@@ -238,6 +241,50 @@ const MonitorRow: FC<IProps> = ({
       lineLen = -1;
     }
   }
+  const intermediateStops =
+    config.showViaStops && departure.showIntermediateStops !== false
+      ? getStopsText(departure)
+      : '';
+  const stopsNode = intermediateStops ? (
+    <IntermediateStops text={intermediateStops} />
+  ) : null;
+  const inlineVia =
+    showVia && viaSetting ? (
+      <div className="via-destination">
+        {' '.concat(viaDestination)}
+        {replaceViaMetroStringWithIcon && (
+          <div className="metro-icon-small">
+            <Icon
+              img={'subway'}
+              height={12}
+              width={12}
+              color={config.modeIcons.colors['mode-subway']}
+            />
+          </div>
+        )}
+      </div>
+    ) : null;
+  const destinationRow = (
+    <div
+      className={cx('destination-row', {
+        'with-intermediate-stops': !isTwoRow && !!intermediateStops,
+      })}
+    >
+      {destination}
+      {replaceMetroStringWithIcon && (
+        <div className="metro-icon">
+          <Icon
+            img={'subway'}
+            height={16}
+            width={16}
+            color={config.modeIcons.colors['mode-subway']}
+          />
+        </div>
+      )}
+      {!isTwoRow && inlineVia}
+      {!isTwoRow && stopsNode}
+    </div>
+  );
   return (
     <div className="row-with-separator">
       <div className={cx('separator', { first: isFirst })}></div>
@@ -275,19 +322,7 @@ const MonitorRow: FC<IProps> = ({
           {alertState && isCancelled ? (
             isTwoRow ? (
               <>
-                <div className="destination-row">
-                  {destination}
-                  {replaceMetroStringWithIcon && (
-                    <div className="metro-icon">
-                      <Icon
-                        img={'subway'}
-                        height={16}
-                        width={16}
-                        color={config.modeIcons.colors['mode-subway']}
-                      />
-                    </div>
-                  )}
-                </div>
+                {destinationRow}
                 <div className="via-destination">
                   {isCancelled && <Icon img={config.alertIcon} />}
                   {t('cancelled', { lng: currentLang })}
@@ -303,19 +338,7 @@ const MonitorRow: FC<IProps> = ({
             )
           ) : isTwoRow ? (
             <>
-              <div className="destination-row">
-                {destination}
-                {replaceMetroStringWithIcon && (
-                  <div className="metro-icon">
-                    <Icon
-                      img={'subway'}
-                      height={16}
-                      width={16}
-                      color={config.modeIcons.colors['mode-subway']}
-                    />
-                  </div>
-                )}
-              </div>
+              {destinationRow}
               <div className="via-destination">
                 {isCancelled && <Icon img={config.alertIcon} />}
                 {viaDestination ||
@@ -330,41 +353,13 @@ const MonitorRow: FC<IProps> = ({
                     />
                   </div>
                 )}
+                {stopsNode}
               </div>
             </>
           ) : (
             <>
               {isCancelled && <Icon img={config.alertIcon} />}
-              <div className="destination-row">
-                {destination}
-                {replaceMetroStringWithIcon && (
-                  <div className="metro-icon">
-                    <Icon
-                      img={'subway'}
-                      height={16}
-                      width={16}
-                      color={config.modeIcons.colors['mode-subway']}
-                    />
-                  </div>
-                )}
-              </div>
-              {showVia && viaSetting && (
-                <>
-                  <div className="via-destination">
-                    {' '.concat(viaDestination)}
-                    {replaceViaMetroStringWithIcon && (
-                      <div className="metro-icon-small">
-                        <Icon
-                          img={'subway'}
-                          height={12}
-                          width={12}
-                          color={config.modeIcons.colors['mode-subway']}
-                        />
-                      </div>
-                    )}
-                  </div>
-                </>
-              )}
+              {destinationRow}
             </>
           )}
         </div>

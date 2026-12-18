@@ -32,6 +32,7 @@ export interface ISettings {
   timeShift: number;
   renamedDestinations: Array<IDestinations>;
   showVia: boolean;
+  showIntermediateStops?: boolean;
 }
 
 export interface IDestinations {

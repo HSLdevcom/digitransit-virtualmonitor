@@ -114,6 +114,7 @@ export default {
   matka: {
     name: 'matka',
     uri: 'routing/v2/finland/gtfs/v1',
+    showViaStops: true,
     map: {
       inUse: true,
     },

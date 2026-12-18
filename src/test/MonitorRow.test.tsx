@@ -192,6 +192,42 @@ describe('intermediate stops', () => {
     );
   });
 
+  it('places the stops after the via text inside the destination row', () => {
+    const { container } = renderWith(
+      { showViaStops: true },
+      { ...viaDeparture, showVia: true, headsignfi: 'Turku via Salo' },
+    );
+    const row = container.querySelector('.destination-row');
+    const via = row?.querySelector('.via-destination');
+    const stops = row?.querySelector('.intermediate-stops-wrapper');
+    expect(row?.firstChild?.textContent).toBe('Turku');
+    expect(via).toHaveTextContent('Salo');
+    expect(stops).not.toBeNull();
+    expect(
+      via?.compareDocumentPosition(stops as Node) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(row?.lastElementChild).toBe(stops);
+  });
+
+  it('places the stops after the via text on the second line in two-row mode', () => {
+    const { container } = render(
+      <ConfigContext.Provider value={{ ...mockConfig, showViaStops: true }}>
+        <MonitorRow
+          {...defaultProps}
+          isTwoRow
+          departure={{ ...viaDeparture, headsignfi: 'Turku via Salo' }}
+        />
+      </ConfigContext.Provider>,
+    );
+    const via = container.querySelector('.destination > .via-destination');
+    expect(container.querySelector('.destination-row')).not.toContainElement(
+      container.querySelector('.intermediate-stops-wrapper') as HTMLElement,
+    );
+    expect(via?.firstChild?.textContent).toContain('Salo');
+    expect(via?.lastElementChild).toHaveClass('intermediate-stops-wrapper');
+  });
+
   it('respects the per-stop opt-out even when the theme enables stops', () => {
     const { container } = renderWith(
       { showViaStops: true },

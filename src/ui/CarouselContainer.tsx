@@ -111,12 +111,7 @@ const CarouselContainer: FC<IProps> = ({
       break;
   }
 
-  const alertRowReference = useRef();
-  useIsOverflow(alertRowReference, isOverflowFromCallback => {
-    if (isOverflowFromCallback) {
-      setAlertOrientation('horizontal');
-    }
-  });
+  const alertRowReference = useRef<HTMLDivElement | null>(null);
 
   if (alerts.length > 0) {
     alertComponent = (
@@ -141,6 +136,7 @@ const CarouselContainer: FC<IProps> = ({
             languages={languages}
             preview={preview}
             alertRowReference={alertRowReference}
+            onOverflow={() => setAlertOrientation('horizontal')}
           />
         ) : (
           <MonitorAlertRow
@@ -170,19 +166,6 @@ const CarouselContainer: FC<IProps> = ({
       departuresForMap={departuresForMap}
     />
   );
-};
-
-export const useIsOverflow = (ref, callback) => {
-  const callbackRef = useRef(callback);
-  useEffect(() => {
-    callbackRef.current = callback;
-  });
-  useEffect(() => {
-    const { current } = ref;
-    if (current) {
-      callbackRef.current(current.scrollHeight > current.clientHeight);
-    }
-  }, [ref]);
 };
 
 export default CarouselContainer;

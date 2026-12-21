@@ -9,13 +9,15 @@ interface IProps {
   alerts: any;
   languages: any;
   preview: boolean;
-  alertRowReference: MutableRefObject<undefined>;
+  alertRowReference: MutableRefObject<HTMLDivElement | null>;
+  onOverflow: () => void;
 }
 
 const MonitorAlertRowStatic: FC<IProps> = ({
   alerts,
   languages,
   alertRowReference,
+  onOverflow,
 }) => {
   const [current, setCurrent] = useState(0);
   const [alertIndex, setAlertIndex] = useState(0);
@@ -35,17 +37,25 @@ const MonitorAlertRowStatic: FC<IProps> = ({
   }, [current]);
 
   const alertObject = alerts[alertIndex] || alerts[0];
-  const alert =
+  const alertText =
     getServiceAlertDescription(
       alertObject,
       languages[current % languages.length],
     ) ||
     getServiceAlertHeader(alertObject, languages[current % languages.length]);
 
+  // Check every shown text, as later alerts or languages may be longer than the first
+  useEffect(() => {
+    const el = alertRowReference.current;
+    if (el && el.scrollHeight > el.clientHeight) {
+      onOverflow();
+    }
+  }, [alertText]);
+
   return (
     <div className={cx('grid-row', 'alert static')}>
       <div className={cx('grid-cols', 'alert-row')} ref={alertRowReference}>
-        {alert}
+        {alertText}
       </div>
     </div>
   );

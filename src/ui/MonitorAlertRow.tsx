@@ -93,7 +93,6 @@ const MonitorAlertRow: FC<IProps> = ({
   alertOrientation,
   alertSpan,
 }) => {
-  const rowRef = useRef<HTMLDivElement>(null);
   const [demoOrientation, setDemoOrientation] = useState<string>();
   const [overflowKey, setOverflowKey] = useState<string | null>(null);
   const demo = process.env.NODE_ENV !== 'production';
@@ -112,23 +111,14 @@ const MonitorAlertRow: FC<IProps> = ({
   const overflowing = configured === 'static' && overflowKey === contentKey;
   const orientation = overflowing ? 'horizontal' : configured;
 
-  // Retry static mode when the available space changes, not on each loop.
+  // Retry static mode on viewport resize only when the alert is overflowing.
   useLayoutEffect(() => {
-    if (!overflowing || typeof ResizeObserver === 'undefined') {
+    if (!overflowing) {
       return undefined;
     }
-    const row = rowRef.current;
-    const { clientWidth, clientHeight } = row;
-    const observer = new ResizeObserver(() => {
-      if (
-        row.clientWidth !== clientWidth ||
-        row.clientHeight !== clientHeight
-      ) {
-        setOverflowKey(null);
-      }
-    });
-    observer.observe(row);
-    return () => observer.disconnect();
+    const retryStatic = () => setOverflowKey(null);
+    window.addEventListener('resize', retryStatic);
+    return () => window.removeEventListener('resize', retryStatic);
   }, [overflowing]);
 
   let content;
@@ -162,7 +152,6 @@ const MonitorAlertRow: FC<IProps> = ({
 
   return (
     <div
-      ref={rowRef}
       className={cx(
         'row-with-separator alert',
         orientation,

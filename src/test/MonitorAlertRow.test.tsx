@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, render } from '@testing-library/react';
+import { act, fireEvent, render } from '@testing-library/react';
 import MonitorAlertRow from '../ui/MonitorAlertRow';
 
 const alert = (name: string) => ({
@@ -50,6 +50,25 @@ it('scrolls all translations when a later one overflows and retries static mode 
   rerender(<MonitorAlertRow {...props} alerts={[alert('New')]} />);
   expect(container.querySelector('.static .alert-row')?.textContent).toBe(
     'New SV',
+  );
+});
+
+it('keeps the scrolling track across card layouts but retries static mode on viewport resize', () => {
+  const height = jest.spyOn(Element.prototype, 'scrollHeight', 'get');
+  height.mockReturnValue(100);
+  const { container, rerender } = render(
+    <MonitorAlertRow {...props} alertSpan={1} />,
+  );
+  const track = container.querySelector('.alert-text');
+  expect(track).not.toBeNull();
+
+  height.mockReturnValue(0);
+  rerender(<MonitorAlertRow {...props} alertSpan={2} />);
+  expect(container.querySelector('.alert-text')).toBe(track);
+
+  fireEvent(window, new Event('resize'));
+  expect(container.querySelector('.static .alert-row')?.textContent).toBe(
+    'First SV',
   );
 });
 

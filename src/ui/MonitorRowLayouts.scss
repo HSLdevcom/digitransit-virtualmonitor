@@ -7,28 +7,45 @@ $routecode-col-width: max(
 
 // Headers and departures share the same tracks. Layouts only set dimensions.
 .grid-row {
-  grid-template-columns: $routecode-col-width 1fr var(--time-width);
+  grid-template-columns: $routecode-col-width minmax(0, 1fr) var(--time-width);
 
   &.without-route-column {
-    grid-template-columns: auto var(--time-width);
+    grid-template-columns: minmax(0, 1fr) var(--time-width);
+  }
+
+  .time,
+  .platform-code,
+  .code {
+    width: max-content;
+    white-space: nowrap;
+    justify-self: end;
+  }
+
+  .grid-header.destination {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
   &.with-stop-code {
-    grid-template-columns: $routecode-col-width 1fr var(--stop-width) var(
+    grid-template-columns: $routecode-col-width minmax(0, 1fr) var(--stop-width) var(
         --time-width
       );
 
     &.without-route-column {
-      grid-template-columns: auto var(--stop-width) var(--time-width);
+      grid-template-columns: minmax(0, 1fr) var(--stop-width) var(--time-width);
+    }
+
+    .platform-code,
+    .code {
+      // Keep the same gap before time even when row and heading fonts differ.
+      padding-right: calc(1.6 * var(--vh));
     }
   }
 }
 
 // Landscape
 .rows4 {
-  --time-width: calc(36 * var(--vh));
-  --stop-width: calc(20 * var(--vh));
-
   .grid-row {
     font-size: calc(var(--row-space) / 11.5);
 
@@ -40,45 +57,20 @@ $routecode-col-width: max(
 }
 
 .rows8 {
-  --time-width: calc(25 * var(--vh));
-  --stop-width: calc(20 * var(--vh));
-
   .grid-row {
     font-size: calc(var(--row-space) / 13);
   }
 }
 
 .rows12 {
-  --time-width: calc(20 * var(--vh));
-  --stop-width: calc(15 * var(--vh));
-
   .grid-row {
     font-size: calc(var(--row-space) / 17);
   }
 }
 
-.rows4.two-cols {
-  --time-width: calc(19 * var(--vh));
-  --stop-width: calc(17 * var(--vh));
-}
-
-.rows8.two-cols {
-  --time-width: calc(18 * var(--vh));
-  --stop-width: calc(17 * var(--vh));
-}
-
-.rows12.two-cols {
-  --time-width: calc(18 * var(--vh));
-  --stop-width: calc(13 * var(--vh));
-}
-
 // Portrait
 .grid.portrait .grid-row {
   font-size: var(--font-size);
-}
-
-.rows4.portrait {
-  --time-width: calc(22 * var(--vh));
 }
 
 .rows4.portrait,
@@ -90,41 +82,15 @@ $routecode-col-width: max(
 }
 
 .rows8.portrait {
-  --time-width: calc(17 * var(--vh));
-  --stop-width: calc(12 * var(--vh));
-
   .grid-row.with-stop-code .grid-col {
     align-self: flex-start;
   }
 }
 
-.rows12.portrait {
-  --time-width: calc(17 * var(--vh));
-  --stop-width: calc(11 * var(--vh));
-}
-
 // The densest portrait layouts use a 2.5vh header instead of 3.2vh.
-.rows16.portrait {
-  --routecode-min-width: calc(7.5 * var(--vh));
-  --time-width: calc(15 * var(--vh));
-  --stop-width: calc(10 * var(--vh));
-}
-
+.rows16.portrait,
 .rows24.portrait {
   --routecode-min-width: calc(7.5 * var(--vh));
-  --time-width: calc(14 * var(--vh));
-  --stop-width: calc(8 * var(--vh));
-}
-
-// Tightened portrait layouts combine 4 + 6 or 6 + 12 rows.
-.rows6.portrait,
-.rows12.portrait.tightened {
-  --time-width: calc(15 * var(--vh));
-}
-
-.portrait.tightened .grid-row.with-stop-code {
-  --time-width: calc(15 * var(--vh));
-  --stop-width: calc(13 * var(--vh));
 }
 
 // Keep the grid's ch unit aligned with the upper rows and header.

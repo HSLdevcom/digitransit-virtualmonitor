@@ -66,6 +66,7 @@ interface IProps {
   currentLang: string;
   showMinutes: number;
   withoutRouteColumn: boolean;
+  withStopColumn?: boolean;
   headsignfi?: string;
   headsignsv?: string;
   headsignen?: string;
@@ -108,6 +109,7 @@ const MonitorRow: FC<IProps> = ({
   dayForDivider,
   showMinutes,
   withoutRouteColumn,
+  withStopColumn = departure?.showStopNumber,
 }) => {
   const config = useContext(ConfigContext);
   const [t] = useTranslation();
@@ -222,7 +224,9 @@ const MonitorRow: FC<IProps> = ({
   }
 
   let lineLen = departure.trip?.route.shortName?.length;
-  const stopCode = departure.stop?.platformCode || departure.stop?.code;
+  const stopCode = departure.showStopNumber
+    ? departure.stop?.platformCode || departure.stop?.code
+    : '';
   const stopCodeLen = stopCode?.length;
   const departureTime = getDepartureTime(
     departure.realtimeDeparture,
@@ -232,7 +236,6 @@ const MonitorRow: FC<IProps> = ({
     departure.realtime,
   );
 
-  const showStopCode = departure.showStopNumber;
   const viaSetting = departure.showVia;
   if (!lineLen) {
     if (!departure) {
@@ -292,7 +295,7 @@ const MonitorRow: FC<IProps> = ({
         className={cx('grid-row', {
           'two-cols': withTwoColumns,
           'two-rows': isTwoRow,
-          'with-stop-code': showStopCode,
+          'with-stop-code': withStopColumn,
           'is-cancelled': isCancelled,
           'without-route-column': withoutRouteColumn,
         })}
@@ -363,7 +366,7 @@ const MonitorRow: FC<IProps> = ({
             </>
           )}
         </div>
-        {showStopCode && (
+        {withStopColumn && (
           <div className={cx('grid-col code', `len${stopCodeLen}`)}>
             {stopCode}
           </div>

@@ -244,6 +244,46 @@ describe('column data formatting', () => {
     jest.useRealTimers();
   });
 
+  it('keeps mixed rows aligned without displaying hidden codes', () => {
+    const platform = { ...createDeparture('1'), showStopNumber: true };
+    const stop = { ...createDeparture('2'), showStopNumber: true };
+    stop.stop.platformCode = '';
+    const hidden = createDeparture('3');
+    hidden.stop.platformCode = 'Hidden';
+    const { container } = renderColumns({
+      layout: 2,
+      departuresLeft: [platform, hidden, stop],
+    });
+
+    expect(container.querySelector('.platform-code')).toHaveTextContent(
+      'platform-or-stop',
+    );
+    expect(
+      Array.from(
+        container.querySelectorAll('.grid-col.code'),
+        el => el.textContent,
+      ),
+    ).toEqual(['1', '', 'H1']);
+  });
+
+  it('uses only visible codes for each continuation column heading', () => {
+    const departures = ['1', '2', '3', '4', '5'].map(line => ({
+      ...createDeparture(line),
+      showStopNumber: true,
+    }));
+    departures[4].stop.platformCode = '';
+    const { container } = renderColumns({
+      layout: 4,
+      departuresLeft: departures,
+    });
+    expect(
+      Array.from(
+        container.querySelectorAll('.platform-code'),
+        el => el.textContent,
+      ),
+    ).toEqual(['platform', 'stop']);
+  });
+
   it('continues departures from the left column in the right column of a single view', () => {
     const { container } = renderColumns({
       layout: 4,

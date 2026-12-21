@@ -2,7 +2,7 @@
 // the destination. The minimum reserves three header ems for the title.
 $routecode-col-width: max(
   calc((var(--routecode-length) + 1) * 1ch),
-  var(--routecode-min-width, 9.6vh)
+  var(--routecode-min-width, calc(9.6 * var(--vh)))
 );
 
 // Headers and departures share the same tracks. Layouts only set dimensions.
@@ -26,50 +26,50 @@ $routecode-col-width: max(
 
 // Landscape
 .rows4 {
-  --time-width: 36vh;
-  --stop-width: 20vh;
+  --time-width: calc(36 * var(--vh));
+  --stop-width: calc(20 * var(--vh));
 
   .grid-row {
-    font-size: calc((var(--height) - 30vh) / 11.5);
+    font-size: calc(var(--row-space) / 11.5);
 
     .len1,
     .len2 {
-      font-size: calc((var(--height) - 30vh) / 8);
+      font-size: calc(var(--row-space) / 8);
     }
   }
 }
 
 .rows8 {
-  --time-width: 25vh;
-  --stop-width: 20vh;
+  --time-width: calc(25 * var(--vh));
+  --stop-width: calc(20 * var(--vh));
 
   .grid-row {
-    font-size: calc((var(--height) - 30vh) / 13);
+    font-size: calc(var(--row-space) / 13);
   }
 }
 
 .rows12 {
-  --time-width: 20vh;
-  --stop-width: 15vh;
+  --time-width: calc(20 * var(--vh));
+  --stop-width: calc(15 * var(--vh));
 
   .grid-row {
-    font-size: calc((var(--height) - 30vh) / 17);
+    font-size: calc(var(--row-space) / 17);
   }
 }
 
 .rows4.two-cols {
-  --time-width: 19vh;
-  --stop-width: 17vh;
+  --time-width: calc(19 * var(--vh));
+  --stop-width: calc(17 * var(--vh));
 }
 
 .rows8.two-cols {
-  --time-width: 18vh;
-  --stop-width: 17vh;
+  --time-width: calc(18 * var(--vh));
+  --stop-width: calc(17 * var(--vh));
 }
 
 .rows12.two-cols {
-  --time-width: 18vh;
-  --stop-width: 13vh;
+  --time-width: calc(18 * var(--vh));
+  --stop-width: calc(13 * var(--vh));
 }
 
 // Portrait
@@ -78,20 +78,20 @@ $routecode-col-width: max(
 }
 
 .rows4.portrait {
-  --time-width: 22vh;
+  --time-width: calc(22 * var(--vh));
 }
 
 .rows4.portrait,
 .rows8.portrait {
   .len1,
   .len2 {
-    font-size: calc((var(--height) - 30vh) / 12);
+    font-size: calc(var(--row-space) / 12);
   }
 }
 
 .rows8.portrait {
-  --time-width: 17vh;
-  --stop-width: 12vh;
+  --time-width: calc(17 * var(--vh));
+  --stop-width: calc(12 * var(--vh));
 
   .grid-row.with-stop-code .grid-col {
     align-self: flex-start;
@@ -99,157 +99,35 @@ $routecode-col-width: max(
 }
 
 .rows12.portrait {
-  --time-width: 17vh;
-  --stop-width: 11vh;
+  --time-width: calc(17 * var(--vh));
+  --stop-width: calc(11 * var(--vh));
 }
 
 // The densest portrait layouts use a 2.5vh header instead of 3.2vh.
 .rows16.portrait {
-  --routecode-min-width: 7.5vh;
-  --time-width: 15vh;
-  --stop-width: 10vh;
+  --routecode-min-width: calc(7.5 * var(--vh));
+  --time-width: calc(15 * var(--vh));
+  --stop-width: calc(10 * var(--vh));
 }
 
 .rows24.portrait {
-  --routecode-min-width: 7.5vh;
-  --time-width: 14vh;
-  --stop-width: 8vh;
+  --routecode-min-width: calc(7.5 * var(--vh));
+  --time-width: calc(14 * var(--vh));
+  --stop-width: calc(8 * var(--vh));
 }
 
 // Tightened portrait layouts combine 4 + 6 or 6 + 12 rows.
 .rows6.portrait,
 .rows12.portrait.tightened {
-  --time-width: 15vh;
+  --time-width: calc(15 * var(--vh));
 }
 
 .portrait.tightened .grid-row.with-stop-code {
-  --time-width: 15vh;
-  --stop-width: 13vh;
+  --time-width: calc(15 * var(--vh));
+  --stop-width: calc(13 * var(--vh));
 }
 
 // Keep the grid's ch unit aligned with the upper rows and header.
-.monitor-container:not(.preview) .rows12.portrait.tightened .grid-row > * {
+.monitor-container .rows12.portrait.tightened .grid-row > * {
   font-size: var(--tightened-font-size);
-}
-
-// Preview
-.preview {
-  &.monitor-container,
-  .rows16.portrait,
-  .rows24.portrait {
-    --routecode-min-width: 48px;
-  }
-
-  .rows4:not(.portrait) {
-    // Allow for two characters in the larger 46px font.
-    --routecode-min-width: 58px;
-    --time-width: 100px;
-    --stop-width: 70px;
-
-    .grid-row {
-      font-size: 30px;
-
-      .len1,
-      .len2 {
-        font-size: 46px;
-      }
-    }
-  }
-
-  .rows4 .grid-row.alert {
-    font-size: 30px !important;
-  }
-
-  .rows8:not(.portrait) {
-    --time-width: 70px;
-    --stop-width: 70px;
-
-    .grid-row {
-      font-size: 20px;
-    }
-  }
-
-  .rows12:not(.portrait),
-  .rows4.two-cols,
-  .rows8.two-cols {
-    --time-width: 60px;
-    --stop-width: 60px;
-  }
-
-  .rows12:not(.portrait) .grid-row {
-    font-size: 17px;
-  }
-
-  .rows4.two-cols .grid-row {
-    font-size: 22px;
-  }
-
-  .rows4.two-cols .without-route-column,
-  .rows8.two-cols .without-route-column {
-    --time-width: 80px;
-  }
-
-  .rows4.two-cols .without-route-column {
-    --stop-width: 70px;
-  }
-
-  // Portrait preview
-  .rows8.portrait,
-  .rows16.portrait,
-  .rows24.portrait {
-    --time-width: 80px;
-    --stop-width: 80px;
-  }
-
-  .rows24.portrait {
-    --stop-width: 60px;
-  }
-
-  .rows8.portrait .grid-row.with-stop-code .grid-col {
-    align-self: center;
-  }
-
-  .rows8.portrait,
-  .rows6.portrait {
-    .len1,
-    .len2 {
-      font-size: 30px;
-    }
-  }
-
-  .rows12.portrait,
-  .rows6.portrait,
-  .portrait.tightened .grid-row.with-stop-code {
-    --time-width: 95px;
-    --stop-width: 70px;
-  }
-
-  .rows12.portrait {
-    .len1,
-    .len2 {
-      font-size: 35px;
-    }
-  }
-
-  .rows4.portrait {
-    --time-width: 70px;
-
-    .without-route-column {
-      --time-width: 95px;
-    }
-
-    .len1,
-    .len2 {
-      font-size: 44px;
-    }
-  }
-
-  .rows12.portrait.tightened {
-    --time-width: 60px;
-
-    .len1,
-    .len2 {
-      font-size: 16px;
-    }
-  }
 }

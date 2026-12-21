@@ -53,6 +53,21 @@ it('scrolls all translations when a later one overflows and retries static mode 
   );
 });
 
+it('scrolls a single-line alert only when it exceeds the available width', () => {
+  jest.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(640);
+  const width = jest.spyOn(Element.prototype, 'scrollWidth', 'get');
+  width.mockReturnValue(640);
+  const url = `https://example.org/${'a'.repeat(100)}`;
+  const { container, rerender } = render(<MonitorAlertRow {...props} />);
+  expect(container.querySelector('.static .alert-row')).not.toBeNull();
+
+  width.mockReturnValue(1200);
+  rerender(<MonitorAlertRow {...props} alerts={[alert(url)]} />);
+  expect(container.querySelector('.horizontal .alert-text')?.textContent).toBe(
+    `${url} FI${url} SV`,
+  );
+});
+
 it('keeps the scrolling track across card layouts but retries static mode on viewport resize', () => {
   const height = jest.spyOn(Element.prototype, 'scrollHeight', 'get');
   height.mockReturnValue(100);

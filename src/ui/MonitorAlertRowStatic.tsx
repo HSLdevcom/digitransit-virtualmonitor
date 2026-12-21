@@ -23,7 +23,10 @@ const MonitorAlertRowStatic: FC<IProps> = ({ texts, onOverflow }) => {
   useLayoutEffect(() => {
     const row = rowRef.current;
     const measure = () => {
-      if (row.scrollHeight > row.clientHeight) {
+      if (
+        row.scrollHeight > row.clientHeight ||
+        row.scrollWidth > row.clientWidth
+      ) {
         onOverflow();
       }
     };

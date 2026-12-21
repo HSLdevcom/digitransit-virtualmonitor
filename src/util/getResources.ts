@@ -1,5 +1,3 @@
-import { getDepartureRows } from './departureRows';
-
 interface ILayout {
   leftColumnCount: number;
   rightColumnCount: number;
@@ -203,46 +201,19 @@ export function getLoginUri(configName) {
   }
 }
 
-// How much taller letters are compared to width
-const fontHeightWidthRatio = 1.6;
+// Reserve space for short codes rendered in a larger font and vehicle icons.
+const minimumRouteCodeLength = 3;
 
-/*
-  Width of the route code column in em, so that it scales with the font size
-  of the rows it is used in. hiddenLeftRows is the number of left column rows
-  covered by an alert.
-*/
-export const getRouteCodeColumnWidth = (
-  departures,
-  view,
-  config,
-  hiddenLeftRows = 0,
+// Codes longer than lineCodeMaxLength are shown as icons.
+export const getRouteCodeColumnLength = (
+  routeCodes: Array<string | undefined>,
+  lineCodeMaxLength: number,
 ) => {
-  const { leftColumnCount, rightColumnCount, isDoubleView } = getLayout(
-    view.layout,
-  );
-
-  const { leftRows, rightRows } = getDepartureRows(
-    departures[0],
-    departures[1],
-    leftColumnCount - hiddenLeftRows,
-    rightColumnCount,
-    isDoubleView,
-  );
-  const departuresOnScreen = leftRows
-    .concat(rightRows)
-    .map(row => row.departure)
-    .filter(Boolean);
-
-  const minimumRouteCodeLength = 3; // Minimum length to allow space for the column title.
-
-  const lengthValues = departuresOnScreen.map(
-    departure => departure.trip?.route?.shortName?.length,
-  );
-
-  const longestRouteCodeLength = lengthValues.reduce(
-    (a, b) => (!b || b > config.lineCodeMaxLength || a > b ? a : b),
-    minimumRouteCodeLength,
-  );
-
-  return longestRouteCodeLength / fontHeightWidthRatio;
+  let longest = minimumRouteCodeLength;
+  for (const code of routeCodes) {
+    if (code && code.length <= lineCodeMaxLength) {
+      longest = Math.max(longest, code.length);
+    }
+  }
+  return longest;
 };

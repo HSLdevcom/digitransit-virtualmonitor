@@ -184,6 +184,7 @@ describe('column data formatting', () => {
     layout,
     departuresLeft,
     departuresRight = [],
+    leftStops = [{ gtfsId: 'HSL:1', settings: {} }],
     rightStops = [],
     alertComponent = undefined,
     alertRowSpan = 0,
@@ -192,6 +193,7 @@ describe('column data formatting', () => {
     layout: number;
     departuresLeft: IDeparture[];
     departuresRight?: IDeparture[];
+    leftStops?: Array<{ gtfsId: string; settings: object }>;
     rightStops?: Array<{ gtfsId: string; settings: object }>;
     alertComponent?: React.ReactNode;
     alertRowSpan?: number;
@@ -203,7 +205,7 @@ describe('column data formatting', () => {
           viewId={1}
           departuresLeft={departuresLeft}
           departuresRight={departuresRight}
-          leftStops={[{ gtfsId: 'HSL:1', settings: {} }]}
+          leftStops={leftStops}
           rightStops={rightStops}
           currentLang={currentLang}
           layout={layout}
@@ -363,5 +365,92 @@ describe('column data formatting', () => {
       '2',
       'empty',
     ]);
+  });
+
+  describe('route code column width', () => {
+    const routeCodeLength = (container: HTMLElement) =>
+      container
+        .querySelector<HTMLElement>('.monitor-container')
+        ?.style.getPropertyValue('--routecode-length');
+    const departures = (...lines: string[]) =>
+      lines.map(line => createDeparture(line));
+
+    it('is sized from the longest route code on screen', () => {
+      // Layout 1: 4 rows, so 12345 is not shown
+      const { container } = renderColumns({
+        layout: 1,
+        departuresLeft: departures('1', '1234', '2', '3', '12345'),
+      });
+      expect(routeCodeLength(container)).toBe('4');
+    });
+
+    it('ignores departures in rows covered by an alert', () => {
+      // Layout 2: 8 rows, of which the alert covers 2
+      const departuresLeft = departures('1', '2', '3', '4', '5', '6', '123456');
+      const withoutAlert = renderColumns({ layout: 2, departuresLeft });
+      const withAlert = renderColumns({
+        layout: 2,
+        departuresLeft,
+        alertComponent: <div className="alert" />,
+        alertRowSpan: 2,
+      });
+      expect(routeCodeLength(withoutAlert.container)).toBe('6');
+      expect(routeCodeLength(withAlert.container)).toBe('3');
+    });
+
+    it('counts the right column of a double view', () => {
+      const { container } = renderColumns({
+        layout: 9,
+        departuresLeft: departures('1'),
+        departuresRight: departures('12345'),
+        rightStops: [{ gtfsId: 'HSL:2', settings: {} }],
+      });
+      expect(routeCodeLength(container)).toBe('5');
+    });
+
+    it('ignores a departure pushed off screen by a day divider', () => {
+      const { container } = renderColumns({
+        layout: 1,
+        departuresLeft: [
+          ...departures('1', '2'),
+          createDeparture('3', 1),
+          createDeparture('123456', 1),
+        ],
+      });
+      expect(readColumns(container)).toEqual([['1', '2', TOMORROW_FI, '3']]);
+      expect(routeCodeLength(container)).toBe('3');
+    });
+
+    it('counts departures continuing in the right column of a single view', () => {
+      const { container } = renderColumns({
+        layout: 4,
+        departuresLeft: departures('1', '2', '3', '4', '12345'),
+      });
+      expect(routeCodeLength(container)).toBe('5');
+    });
+
+    it.each(['left', 'right'])(
+      'ignores a hidden %s route column in a double view',
+      side => {
+        const hideLeft = side === 'left';
+        const { container } = renderColumns({
+          layout: 9,
+          departuresLeft: departures(hideLeft ? '1234567' : '1234'),
+          departuresRight: departures(hideLeft ? '1234' : '1234567'),
+          leftStops: [
+            { gtfsId: 'HSL:1', settings: { showRouteColumn: !hideLeft } },
+          ],
+          rightStops: [
+            { gtfsId: 'HSL:2', settings: { showRouteColumn: hideLeft } },
+          ],
+        });
+        expect(container.querySelectorAll('.grid-header.line')).toHaveLength(1);
+        expect(container.querySelectorAll('.grid-col.line')).toHaveLength(1);
+        expect(container.querySelector('.grid-col.line')).toHaveTextContent(
+          /^1234$/,
+        );
+        expect(routeCodeLength(container)).toBe('4');
+      },
+    );
   });
 });

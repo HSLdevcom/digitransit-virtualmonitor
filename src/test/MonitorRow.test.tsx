@@ -125,7 +125,7 @@ it('should show the stop code when a departure does not have a platform code', (
   ).toContain('H1234');
 });
 
-// getRouteCodeColumnWidth sizes the column only for codes rendered as text,
+// getRouteCodeColumnLength counts only codes rendered as text,
 // so these rules must match the ones it uses.
 describe('line column', () => {
   const renderLine = (shortName: string | undefined, props = {}) =>

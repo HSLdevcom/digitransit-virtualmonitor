@@ -1,13 +1,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import React, { FC } from 'react';
+import React, { FC, useContext } from 'react';
 import MonitorRow, { IDeparture } from './MonitorRow';
 import cx from 'classnames';
 import { formatDate, formattedDateTimeFromSeconds } from '../time';
-import { getLayout } from '../util/getResources';
+import { getLayout, getRouteCodeColumnLength } from '../util/getResources';
 import { getDepartureRows } from '../util/departureRows';
 import { IClosedStop } from '../util/Interfaces';
 import { useTranslation } from 'react-i18next';
 import { stoptimeSpecificDepartureId } from '../util/monitorUtils';
+import { ConfigContext } from '../contexts';
 
 interface IProps {
   viewId: number;
@@ -25,10 +26,9 @@ interface IProps {
   closedStopViews: Array<IClosedStop>;
   preview: boolean;
 }
-const hasColumn = value => value === false;
 
 const isWithoutRouteColumn = (stops: Array<any>) =>
-  stops.every(s => (s.settings?.showRouteColumn ?? true) === false);
+  stops.length > 0 && stops.every(s => s.settings?.showRouteColumn === false);
 
 const MonitorRowContainer: FC<IProps> = ({
   viewId,
@@ -47,12 +47,14 @@ const MonitorRowContainer: FC<IProps> = ({
   preview,
 }) => {
   const [t] = useTranslation();
+  const config = useContext(ConfigContext);
   const DATE_FORMAT = 'dd.MM.yyyy HH:mm';
   const { leftColumnCount, rightColumnCount, isDoubleView, tighten } =
     getLayout(layout);
 
   const isTighten = tighten !== undefined;
   const leftWithoutRouteColumn = isWithoutRouteColumn(leftStops);
+  // In a single view, the right column continues the left column's departures.
   const rightWithoutRouteColumn = isDoubleView
     ? isWithoutRouteColumn(rightStops)
     : leftWithoutRouteColumn;
@@ -67,6 +69,14 @@ const MonitorRowContainer: FC<IProps> = ({
     leftColumnCountWithAlerts,
     rightColumnCount,
     isDoubleView,
+  );
+  const visibleRouteRows = [
+    ...(leftWithoutRouteColumn ? [] : leftRows),
+    ...(withTwoColumns && !rightWithoutRouteColumn ? rightRows : []),
+  ];
+  const routeCodeLength = getRouteCodeColumnLength(
+    visibleRouteRows.map(row => row.departure?.trip?.route?.shortName),
+    config.lineCodeMaxLength,
   );
   const formatDayDivider = (dayDivider: Date | null) =>
     dayDivider ? formatDate(dayDivider, currentLang) : undefined;
@@ -118,28 +128,12 @@ const MonitorRowContainer: FC<IProps> = ({
       withoutRouteColumn={rightWithoutRouteColumn}
     />
   ));
-  const headers = (columns, stops) => {
-    let withStopCode = false;
-    stops.forEach(s => {
-      if (s.settings?.showStopNumber) {
-        withStopCode = true;
-      }
-    });
-
-    const hasRouteColumn = [];
-    stops.forEach(s => {
-      if (s.settings && s.settings.showRouteColumn !== undefined) {
-        hasRouteColumn.push(s.settings.showRouteColumn);
-      } else {
-        hasRouteColumn.push(true);
-      }
-    });
-
-    if (stops.length === 0 && hasRouteColumn.length === 0) {
-      hasRouteColumn.push(true);
-    }
-
-    const withoutRouteColumn = hasRouteColumn.every(hasColumn);
+  const headers = (
+    columns: number,
+    stops: Array<any>,
+    withoutRouteColumn: boolean,
+  ) => {
+    const withStopCode = stops.some(s => s.settings?.showStopNumber);
     return (
       <div
         className={cx(
@@ -203,6 +197,11 @@ const MonitorRowContainer: FC<IProps> = ({
         'two-cols': withTwoColumns,
         tightened: isTighten,
       })}
+      style={
+        {
+          '--routecode-length': routeCodeLength,
+        } as React.CSSProperties
+      }
     >
       <div
         className={cx('grid', {
@@ -210,7 +209,7 @@ const MonitorRowContainer: FC<IProps> = ({
           'two-cols': withTwoColumns,
         })}
       >
-        {headers(leftColumnCount, leftStops)}
+        {headers(leftColumnCount, leftStops, leftWithoutRouteColumn)}
         {isTighten && departuresLeft.length > 0 && (
           <div
             className={cx('grid-rows portrait tightened', `rows${tighten[0]}`)}
@@ -265,7 +264,11 @@ const MonitorRowContainer: FC<IProps> = ({
           <div className="divider" />
           {true && (
             <div className={cx('grid', { 'two-cols': withTwoColumns })}>
-              {headers(rightColumnCount, isDoubleView ? rightStops : leftStops)}
+              {headers(
+                rightColumnCount,
+                isDoubleView ? rightStops : leftStops,
+                rightWithoutRouteColumn,
+              )}
               <div
                 className={cx('grid-rows', `rows${rightColumnCount}`, {
                   'two-cols': withTwoColumns,

@@ -2,7 +2,7 @@ import React, { FC, useState, useEffect, useContext } from 'react';
 import cx from 'classnames';
 import { IView, IClosedStop, IMapSettings } from '../util/Interfaces';
 import MonitorRowContainer from './MonitorRowContainer';
-import { getLayout, getRouteCodeColumnWidth } from '../util/getResources';
+import { getLayout } from '../util/getResources';
 import { IDeparture } from './MonitorRow';
 import MonitorOverlay from './MonitorOverlay';
 import MonitorTitlebar from './MonitorTitleBar';
@@ -88,14 +88,6 @@ const Monitor: FC<IProps> = ({
     isPreview && isPortrait
       ? tightenedPreviewFontSize
       : (windowHeight * 0.7) / tightenedFontSizeDivider;
-  // Landscape alerts take rows from the left column (see MonitorRowContainer)
-  const hiddenLeftRows = alertComponent && view.layout < 12 ? alertRowSpan : 0;
-  const routeCodeColumnWidthEm = getRouteCodeColumnWidth(
-    departures,
-    view,
-    config,
-    hiddenLeftRows,
-  );
   // The width and height of a vehicle icon.
   // For clarity icon is a bit bigger than text, except on tightened views where it is adjusted to fit narrower lines.
   const iconWidthHeight = tightenedFontSizeDivider
@@ -108,8 +100,6 @@ const Monitor: FC<IProps> = ({
     '--card-duration': cards.length > 1 ? `${view.duration}s` : undefined,
     '--monitor-background-color':
       config.colors.monitorBackground || config.colors.primary,
-    '--routecode-col-width': `${fontSize * routeCodeColumnWidthEm}px`,
-    '--routecode-col-width-em': `${routeCodeColumnWidthEm}em`,
     '--font-size': `${fontSize}px`,
     '--tightened-font-size': `${tightenedFontSize}px`,
     '--icon-size': fontSize ? `${iconWidthHeight}px` : '5vh',

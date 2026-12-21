@@ -44,11 +44,19 @@ const CarouselContainer: FC<IProps> = ({
     orientations.indexOf(config.alertOrientation),
   );
   const environment = process.env.NODE_ENV;
-  const [alertOrientation, setAlertOrientation] = useState(
+  const baseAlertOrientation =
     environment && environment === 'production'
       ? config.alertOrientation
-      : orientations[demoOrientation],
-  );
+      : orientations[demoOrientation];
+  const [alertOrientation, setAlertOrientation] =
+    useState(baseAlertOrientation);
+
+  // Static alerts that overflowed switch to horizontal; when the alerts change,
+  // go back to the configured mode and let the overflow check run again.
+  const alertsKey = JSON.stringify(alerts);
+  useEffect(() => {
+    setAlertOrientation(baseAlertOrientation);
+  }, [alertsKey]);
 
   useEffect(() => {
     const next = (current + 1) % len;

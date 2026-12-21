@@ -628,7 +628,9 @@ $preview-grid-divider: 2px;
 
       .alert-text {
         align-items: flex-start;
-        height: 1px;
+        height: auto;
+        padding-bottom: 10px;
+        animation: alert-animation-vertical var(--alert-duration) linear infinite;
 
         .alert-separator {
           margin-top: 10px;
@@ -650,12 +652,6 @@ $preview-grid-divider: 2px;
           padding-top: calc(100% / 6);
         }
       }
-/* stylelint-disable property-no-vendor-prefix */
-      .animated {
-        -moz-animation: alert-animation-vertical #{var(--speed)} linear infinite; /* stylelint-disable-line */
-        -webkit-animation: alert-animation-vertical #{var(--speed)} linear infinite;
-        animation: alert-animation-vertical #{var(--speed)} linear infinite;
-      }
     }
 
     .alert-text {
@@ -670,41 +666,21 @@ $preview-grid-divider: 2px;
       padding-left: 110%;
     }
 
-    &.horizontal {
-      .animated {
-        -moz-animation: alert-animation #{var(--speed)} linear infinite;
-        -webkit-animation: alert-animation #{var(--speed)} linear infinite;
-        animation: alert-animation #{var(--speed)} linear infinite;
-      }
+    &.horizontal .alert-text {
+      animation: alert-animation var(--alert-duration) linear infinite;
     }
   }
 }
 
 @keyframes alert-animation-vertical {
-  from {
-    -moz-transform: translateY(0);
-    -webkit-transform: translateY(0);
-    transform: translateY(0);
-  }
-
   to {
-    -moz-transform: translateY(#{var(--animationWidth)});
-    -webkit-transform: translateY(#{var(--animationWidth)});
-    transform: translateY(#{var(--animationWidth)});
+    transform: translateY(calc(-1 * var(--alert-distance)));
   }
 }
 
 @keyframes alert-animation {
-  from {
-    -moz-transform: translateX(0);
-    -webkit-transform: translateX(0);
-    transform: translateX(0);
-  }
-
   to {
-    -moz-transform: translateX(#{var(--animationWidth)});
-    -webkit-transform: translateX(#{var(--animationWidth)});
-    transform: translateX(#{var(--animationWidth)});
+    transform: translateX(calc(-1 * var(--alert-distance) - #{$preview-grid-rows-margin}));
   }
 }
 

@@ -1,18 +1,16 @@
-import React, { FC, useState, useEffect, useContext, useRef } from 'react';
+import React, { FC, useState, useEffect, useContext } from 'react';
 import { ConfigContext, MonitorContext } from '../contexts';
-import { IClosedStop, ITrainData } from '../util/Interfaces';
+import { IAlert, IClosedStop, ITrainData } from '../util/Interfaces';
 import Monitor from './Monitor';
 import { IDeparture } from './MonitorRow';
 import MonitorAlertRow from './MonitorAlertRow';
 import { getLayout } from '../util/getResources';
-import cx from 'classnames';
 import { sortAndFilter } from '../util/monitorUtils';
-import MonitorAlertRowStatic from './MonitorAlertRowStatic';
 
 interface IProps {
   stationDepartures: Array<Array<Array<IDeparture>>>; // First array is for individual cards, next array for the two columns inside each card
   stopDepartures: Array<Array<Array<IDeparture>>>; // and the final one for the actual departures
-  alerts: any;
+  alerts: IAlert[];
   preview?: boolean;
   closedStopViews: Array<IClosedStop>;
   trainsWithTrack?: Array<ITrainData>;
@@ -38,25 +36,7 @@ const CarouselContainer: FC<IProps> = ({
   const [current, setCurrent] = useState(0);
   const [alertState, setAlertState] = useState(0);
   const [language, setLanguage] = useState(0);
-  const orientations = ['static', 'vertical', 'horizontal'];
   const config = useContext(ConfigContext);
-  const [demoOrientation, setDemoOrientation] = useState(
-    orientations.indexOf(config.alertOrientation),
-  );
-  const environment = process.env.NODE_ENV;
-  const baseAlertOrientation =
-    environment && environment === 'production'
-      ? config.alertOrientation
-      : orientations[demoOrientation];
-  const [alertOrientation, setAlertOrientation] =
-    useState(baseAlertOrientation);
-
-  // Static alerts that overflowed switch to horizontal; when the alerts change,
-  // go back to the configured mode and let the overflow check run again.
-  const alertsKey = JSON.stringify(alerts);
-  useEffect(() => {
-    setAlertOrientation(baseAlertOrientation);
-  }, [alertsKey]);
 
   useEffect(() => {
     const next = (current + 1) % len;
@@ -102,61 +82,15 @@ const CarouselContainer: FC<IProps> = ({
     //layout: 8,
   };
   const { alertSpan } = getLayout(newView.layout);
-  let alertComponent;
-  let alertRowClass = '';
-  switch (alertSpan) {
-    case 2:
-      alertRowClass = 'two-rows';
-      break;
-    case 3:
-      alertRowClass = 'three-rows';
-      break;
-    case 4:
-      alertRowClass = 'four-rows';
-      break;
-    default:
-      alertRowClass = '';
-      break;
-  }
-
-  const alertRowReference = useRef<HTMLDivElement | null>(null);
-
-  if (alerts.length > 0) {
-    alertComponent = (
-      <div
-        className={cx(
-          'row-with-separator alert',
-          alertOrientation,
-          alertRowClass,
-        )}
-      >
-        <span
-          className="demo-button"
-          onClick={() => {
-            const next = (demoOrientation + 1) % 3;
-            setDemoOrientation(next);
-          }}
-        ></span>
-        <div className="separator"></div>
-        {alertOrientation === 'static' ? (
-          <MonitorAlertRowStatic
-            alerts={alerts}
-            languages={languages}
-            preview={preview}
-            alertRowReference={alertRowReference}
-            onOverflow={() => setAlertOrientation('horizontal')}
-          />
-        ) : (
-          <MonitorAlertRow
-            alertOrientation={alertOrientation}
-            alerts={alerts}
-            languages={languages}
-            preview={preview}
-          />
-        )}
-      </div>
-    );
-  }
+  const alertComponent = alerts.length > 0 && (
+    <MonitorAlertRow
+      alerts={alerts}
+      languages={languages}
+      preview={preview}
+      alertOrientation={config.alertOrientation}
+      alertSpan={alertSpan}
+    />
+  );
 
   return (
     <Monitor

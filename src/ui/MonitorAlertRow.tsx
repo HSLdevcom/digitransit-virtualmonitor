@@ -1,27 +1,89 @@
-import React, { FC, useEffect, useRef, useState } from 'react';
+import React, {
+  FC,
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import cx from 'classnames';
 import {
   getServiceAlertDescription,
   getServiceAlertHeader,
 } from '../util/alertUtils';
+import type { IAlert } from '../util/Interfaces';
+import MonitorAlertRowStatic from './MonitorAlertRowStatic';
 
 interface IProps {
-  alerts: any;
-  languages: any;
+  alerts: IAlert[];
+  languages: string[];
   preview: boolean;
   alertOrientation: string;
+  alertSpan?: number;
 }
-const getAnimationWidth = orientation => {
-  const alertElements = document.getElementsByClassName('single-alert');
-  let animationWidth = 0;
-  for (let i = 0; i < alertElements.length; i++) {
-    if (orientation === 'vertical') {
-      animationWidth += alertElements[i].clientHeight + 10;
-    } else {
-      animationWidth += alertElements[i].clientWidth;
+
+const orientations = ['static', 'vertical', 'horizontal'];
+const languageOrder = ['fi', 'sv', 'en'];
+const rowClasses = { 2: 'two-rows', 3: 'three-rows', 4: 'four-rows' };
+
+const getText = (alert: IAlert, language: string): string =>
+  getServiceAlertDescription(alert, language) ||
+  getServiceAlertHeader(alert, language);
+
+interface IScrollingProps {
+  messages: string[][];
+  vertical: boolean;
+  preview: boolean;
+}
+
+const ScrollingAlert: FC<IScrollingProps> = ({
+  messages,
+  vertical,
+  preview,
+}) => {
+  const trackRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const track = trackRef.current;
+    const measure = () => {
+      const distance = vertical ? track.scrollHeight : track.scrollWidth;
+      // Vertical entry padding also scales with width outside the fixed preview.
+      const extent = preview ? (vertical ? 370 : 640) : window.innerWidth;
+      const duration = (distance / extent) * (vertical ? 30 : 8);
+      track.style.setProperty('--alert-distance', `${distance}px`);
+      track.style.setProperty('--alert-duration', `${Math.round(duration)}s`);
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', measure);
+      return () => window.removeEventListener('resize', measure);
     }
-  }
-  return animationWidth;
+    const observer = new ResizeObserver(measure);
+    observer.observe(track);
+    // The flex track itself stays the same width when a font loads.
+    for (const child of track.children) {
+      observer.observe(child);
+    }
+    return () => observer.disconnect();
+  }, [vertical, preview]);
+
+  return (
+    <div className={cx('grid-row alert', vertical ? 'vertical' : 'horizontal')}>
+      <div className="grid-cols alert-row">
+        <div className="alert-text" ref={trackRef}>
+          {messages.map((translations, i) => (
+            <React.Fragment key={i}>
+              {vertical && i > 0 && <div className="alert-separator" />}
+              {translations.map((text, j) => (
+                <span key={j} className="single-alert">
+                  {text}
+                </span>
+              ))}
+            </React.Fragment>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
 };
 
 const MonitorAlertRow: FC<IProps> = ({
@@ -29,102 +91,97 @@ const MonitorAlertRow: FC<IProps> = ({
   alerts,
   languages,
   alertOrientation,
+  alertSpan,
 }) => {
-  const [animationWidth, setAnimationWidth] = useState(0);
-  const [speed, setSpeed] = useState(0);
-  const [update, setUpdate] = useState(false);
-  const resizeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const rowRef = useRef<HTMLDivElement>(null);
+  const [demoOrientation, setDemoOrientation] = useState<string>();
+  const [overflowKey, setOverflowKey] = useState<string | null>(null);
+  const demo = process.env.NODE_ENV !== 'production';
+  const configured = demoOrientation ?? alertOrientation;
+  const texts =
+    configured === 'static'
+      ? alerts.flatMap(alert =>
+          languages.map(language => getText(alert, language)),
+        )
+      : [];
+  const contentKey = JSON.stringify(texts);
+  const onOverflow = useCallback(
+    () => setOverflowKey(contentKey),
+    [contentKey],
+  );
+  const overflowing = configured === 'static' && overflowKey === contentKey;
+  const orientation = overflowing ? 'horizontal' : configured;
 
-  const updateAnimation = () => {
-    const width = getAnimationWidth(alertOrientation);
-    const windowWidth = preview ? 640 : window.innerWidth;
-    const windowHeight = preview ? 370 : window.innerWidth;
-    setAnimationWidth(width);
-    alertOrientation === 'horizontal'
-      ? setSpeed((width / windowWidth) * 8) // 10 means that it should take 10 seconds for a word appearing from the right to reach the left side of the screen
-      : setSpeed((width / (windowHeight / 6)) * 5);
-    setUpdate(true);
-  };
-  // ONLY NEEDED FOR DEMO TO WORK ---
-  useEffect(() => {
-    updateAnimation();
-    const to = setTimeout(() => setUpdate(false), 100);
-    return () => clearTimeout(to);
-  }, [alertOrientation]);
-  // ---------------------------------
-  useEffect(() => {
-    updateAnimation();
-    const handleResize = () => {
-      updateAnimation();
-      if (resizeTimeoutRef.current !== null) {
-        clearTimeout(resizeTimeoutRef.current);
+  // Retry static mode when the available space changes, not on each loop.
+  useLayoutEffect(() => {
+    if (!overflowing || typeof ResizeObserver === 'undefined') {
+      return undefined;
+    }
+    const row = rowRef.current;
+    const { clientWidth, clientHeight } = row;
+    const observer = new ResizeObserver(() => {
+      if (
+        row.clientWidth !== clientWidth ||
+        row.clientHeight !== clientHeight
+      ) {
+        setOverflowKey(null);
       }
-      resizeTimeoutRef.current = setTimeout(() => setUpdate(false), 100);
-    };
-    window.addEventListener('resize', handleResize);
-    return () => {
-      window.removeEventListener('resize', handleResize);
-      if (resizeTimeoutRef.current !== null) {
-        clearTimeout(resizeTimeoutRef.current);
-        resizeTimeoutRef.current = null;
-      }
-    };
-  }, []);
-
-  const DEFAULT_LANGUAGE = 'fi';
-
-  const alertElements = alerts.flatMap((alert, i) => {
-    const hasTranslations =
-      alert.alertDescriptionTextTranslations ||
-      alert.alertHeaderTextTranslations;
-    const languagesToUse = hasTranslations ? languages : [DEFAULT_LANGUAGE];
-
-    // Sort the languages so that they are always in order: fi, sv, en.
-    const sortedLanguages = languagesToUse.sort((a, b) => {
-      if (a === 'fi') return -1;
-      if (b === 'fi') return 1;
-      if (a === 'sv') return -1;
-      if (b === 'sv') return 1;
-      return 0;
     });
-    const alertSpans = sortedLanguages.map((language, j) => {
-      return (
-        <span key={`alert-${i + 1}-lang-${j + 1}`} className="single-alert">
-          {getServiceAlertDescription(alert, language) ||
-            getServiceAlertHeader(alert, language)}
-        </span>
-      );
-    });
-    const isLastAlert = i === alerts.length - 1;
-    const needsSeparator = !isLastAlert && alertOrientation !== 'horizontal';
-    const separator = needsSeparator ? (
-      <div key={`alert-${i + 1}-separator`} className="alert-separator"></div>
-    ) : (
-      []
+    observer.observe(row);
+    return () => observer.disconnect();
+  }, [overflowing]);
+
+  let content;
+  if (orientation === 'static') {
+    content = (
+      <MonitorAlertRowStatic
+        key={contentKey}
+        texts={texts}
+        onOverflow={onOverflow}
+      />
     );
+  } else {
+    const sorted = [...languages].sort(
+      (a, b) => languageOrder.indexOf(a) - languageOrder.indexOf(b),
+    );
+    const messages = alerts.map(alert =>
+      alert.alertDescriptionTextTranslations ||
+      alert.alertHeaderTextTranslations
+        ? sorted.map(language => getText(alert, language))
+        : [getText(alert, 'fi')],
+    );
+    content = (
+      <ScrollingAlert
+        key={JSON.stringify(messages)}
+        messages={messages}
+        vertical={orientation === 'vertical'}
+        preview={preview}
+      />
+    );
+  }
 
-    return [...alertSpans, separator];
-  });
-
-  const style = {
-    '--animationWidth': `${Number(-1 * animationWidth).toFixed(0)}px`,
-    '--speed': `${Number(speed).toFixed(0)}s`,
-  } as React.CSSProperties;
   return (
-    <div style={style} className={cx('grid-row', 'alert', alertOrientation)}>
-      <div className={cx('grid-cols', 'alert-row')}>
-        <div
-          className={cx('alert-text', {
-            animated: !update,
-          })}
-          onAnimationIteration={() => {
-            updateAnimation();
-            requestAnimationFrame(() => setUpdate(false));
+    <div
+      ref={rowRef}
+      className={cx(
+        'row-with-separator alert',
+        orientation,
+        rowClasses[alertSpan],
+      )}
+    >
+      {demo && (
+        <span
+          className="demo-button"
+          onClick={() => {
+            const next =
+              (orientations.indexOf(configured) + 1) % orientations.length;
+            setDemoOrientation(orientations[next]);
+            setOverflowKey(null);
           }}
-        >
-          {alertElements}
-        </div>
-      </div>
+        />
+      )}
+      <div className="separator" />
+      {content}
     </div>
   );
 };

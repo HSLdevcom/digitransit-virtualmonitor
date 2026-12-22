@@ -141,18 +141,6 @@ $preview-grid-divider: 2px;
           &.static {
             font-size: 20px !important;
           }
-
-          &.two-rows {
-            padding-bottom: 2px;
-          }
-
-          &.three-rows {
-            padding-bottom: 3px;
-          }
-
-          &.four-rows {
-            padding-bottom: 4px;
-          }
         }
       }
     }
@@ -206,6 +194,14 @@ $preview-grid-divider: 2px;
 
   .monitor-container {
     flex: 1;
+
+    // display: none would cancel the alert animation between timetable cards.
+    &.map-paused {
+      visibility: hidden;
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
 
     .rows8 .no-departures-text-container {
       flex: 6;
@@ -411,10 +407,6 @@ $preview-grid-divider: 2px;
         flex: 3 1 0;
       }
 
-      &.four-rows {
-        flex: 4 1 0;
-      }
-
       &.alert {
         position: relative;
         left: -13px;
@@ -422,6 +414,12 @@ $preview-grid-divider: 2px;
 
         .grid-row {
           width: 100%;
+        }
+
+        // Keep the running track alive while checking whether static text fits.
+        .grid-row.static + .grid-row.horizontal {
+          position: absolute;
+          visibility: hidden;
         }
 
         .separator {
@@ -626,6 +624,12 @@ $preview-grid-divider: 2px;
     &.vertical {
       font-size: calc((#{var(--height)} - 30vh) / 12) !important;
 
+      // The entry padding is measured from this row, so the row must not
+      // grow with the track.
+      .grid-cols.alert-row {
+        contain: size;
+      }
+
       .alert-text {
         align-items: flex-start;
         height: auto;
@@ -646,10 +650,11 @@ $preview-grid-divider: 2px;
         .single-alert {
           padding-top: 10px;
           padding-left: 0;
+          overflow-wrap: anywhere;
         }
 
         .single-alert:first-child {
-          padding-top: calc(100% / 6);
+          padding-top: var(--alert-entry);
         }
       }
     }
@@ -680,7 +685,7 @@ $preview-grid-divider: 2px;
 
 @keyframes alert-animation {
   to {
-    transform: translateX(calc(-1 * var(--alert-distance) - #{$preview-grid-rows-margin}));
+    transform: translateX(calc(-1 * var(--alert-distance)));
   }
 }
 

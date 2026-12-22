@@ -1,3 +1,6 @@
+import { uniqBy } from 'lodash';
+import type { IAlert } from './Interfaces';
+
 const getTranslation = (translations, defaultValue, locale) => {
   if (!Array.isArray(translations)) {
     return defaultValue;
@@ -9,28 +12,62 @@ const getTranslation = (translations, defaultValue, locale) => {
   return translation ? translation.text : defaultValue;
 };
 
-/**
- * Attempts to find the alert's header in the given language.
- *
- * @param {*} alert the alert object to look into.
- * @param {*} locale the locale to use, defaults to 'en'.
- */
-export const getServiceAlertHeader = (alert, locale = 'en') =>
+const getAlertText = (alert: IAlert, locale: string): string =>
+  getTranslation(alert.alertDescriptionTextTranslations, '', locale) ||
   getTranslation(
     alert.alertHeaderTextTranslations,
     alert.alertHeaderText || '',
     locale,
   );
 
+// OTP returns an alert once per affected stop, route and station, always with
+// the same id, so the id identifies it across sources and polls.
+export const mergeAlerts = (...sources: IAlert[][]): IAlert[] =>
+  uniqBy(sources.flat(), 'id');
+
+export interface IAlertMessage {
+  id: string;
+  text: string;
+  language: string;
+}
+
+const languageOrder = ['fi', 'sv', 'en'];
+const byLanguage = (language: string) => {
+  const index = languageOrder.indexOf(language);
+  return index < 0 ? languageOrder.length : index;
+};
+
 /**
- * Attempts to find the alert's description in the given language.
- *
- * @param {*} alert the alert object to look into.
- * @param {*} locale the locale to use, defaults to 'en'.
+ * Returns the visible messages grouped by alert and ordered fi, sv, en. A text
+ * that is already shown is not repeated, e.g. when a missing translation falls
+ * back to another language or two alerts say the same thing.
  */
-export const getServiceAlertDescription = (alert, locale = 'en') =>
-  getTranslation(
-    alert.alertDescriptionTextTranslations,
-    alert.alertDescriptionText || '',
-    locale,
-  );
+export const getAlertMessages = (
+  alerts: IAlert[],
+  languages: string[],
+): IAlertMessage[][] => {
+  const shown = new Set<string>();
+  const ordered = [...languages].sort((a, b) => byLanguage(a) - byLanguage(b));
+  return alerts
+    .map(alert => {
+      const locales =
+        alert.alertDescriptionTextTranslations ||
+        alert.alertHeaderTextTranslations
+          ? ordered
+          : ['fi'];
+      return locales
+        .map(language => ({
+          id: `${alert.id}:${language}`,
+          language,
+          text: getAlertText(alert, language),
+        }))
+        .filter(({ text }) => {
+          if (!text || shown.has(text)) {
+            return false;
+          }
+          shown.add(text);
+          return true;
+        });
+    })
+    .filter(group => group.length > 0);
+};

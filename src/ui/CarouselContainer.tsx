@@ -75,18 +75,13 @@ const CarouselContainer: FC<IProps> = ({
       trainsWithTrack,
     ),
   ];
-  const lan = languages[language] === 'en' ? 'fi' : languages[language];
-  // for easy testing of different layouts
-  const newView = {
-    ...finalViews[index],
-    //layout: 8,
-  };
-  const { alertSpan } = getLayout(newView.layout);
-  const alertComponent = alerts.length > 0 && (
+  const view = finalViews[index];
+  const { alertSpan } = getLayout(view.layout);
+  const alertComponent = !hideTimeTable && alerts.length > 0 && (
     <MonitorAlertRow
+      paused={view.type === 'map'}
       alerts={alerts}
       languages={languages}
-      preview={preview}
       alertOrientation={config.alertOrientation}
       alertSpan={alertSpan}
     />
@@ -94,7 +89,7 @@ const CarouselContainer: FC<IProps> = ({
 
   return (
     <Monitor
-      view={newView}
+      view={view}
       currentLang={languages[language]}
       departures={departures}
       isPreview={preview}

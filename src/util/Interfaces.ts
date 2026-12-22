@@ -92,6 +92,7 @@ export interface IAlertDescriptionTextTranslation {
   language?: string;
 }
 export interface IAlert {
+  id: string;
   alertDescriptionTextTranslations: Array<IAlertDescriptionTextTranslation>;
   alertHeaderTextTranslations: Array<IAlertDescriptionTextTranslation>;
   alertHeaderText: string;

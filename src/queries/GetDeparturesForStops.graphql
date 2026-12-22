@@ -11,6 +11,7 @@ query GetDeparturesForStops($ids: [String!]!, $numberOfDepartures: Int!)
       headsign
     }
     alerts {
+      id
       alertSeverityLevel
       alertHeaderText
       alertHeaderTextTranslations {
@@ -30,6 +31,7 @@ query GetDeparturesForStops($ids: [String!]!, $numberOfDepartures: Int!)
     }
     routes {
       alerts {
+        id
         alertSeverityLevel
         alertHeaderText
         alertHeaderTextTranslations {

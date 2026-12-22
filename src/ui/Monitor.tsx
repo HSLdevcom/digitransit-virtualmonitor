@@ -26,7 +26,7 @@ interface IProps {
   readonly departures: Array<Array<IDeparture>>;
   currentLang: string;
   readonly isPreview: boolean;
-  alertComponent: any;
+  alertComponent: React.ReactNode;
   alertRowSpan: number;
   closedStopViews: Array<IClosedStop>;
   mapSettings?: IMapSettings;
@@ -168,7 +168,7 @@ const Monitor: FC<IProps> = ({
         view={view}
         currentLang={currentLang}
       />
-      {showMapDisplay || mapSettings?.hideTimeTable ? (
+      {(showMapDisplay || mapSettings?.hideTimeTable) && (
         <MonitorMapContainer
           preview={isPreview}
           mapSettings={mapSettings}
@@ -176,13 +176,15 @@ const Monitor: FC<IProps> = ({
           lang={mapLanguage}
           mqttProps={mqttProps}
         />
-      ) : (
+      )}
+      {!mapSettings?.hideTimeTable && (!showMapDisplay || alertComponent) && (
         <MonitorRowContainer
+          paused={showMapDisplay}
           viewId={view['id']}
           departuresLeft={departures[0].filter(x => x != null)}
           departuresRight={departures[1].filter(x => x != null)}
-          rightStops={view.columns.right.stops}
-          leftStops={view.columns.left.stops}
+          rightStops={showMapDisplay ? [] : view.columns.right.stops}
+          leftStops={showMapDisplay ? [] : view.columns.left.stops}
           currentLang={currentLang}
           layout={view.layout}
           isLandscape={isLandscapeByLayout}

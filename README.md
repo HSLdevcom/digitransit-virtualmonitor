@@ -29,6 +29,10 @@ It's possible to give names to the stops and displays. Some stops have a pier or
 
 Monitor also shows alerts for stops when available. There is also hidden functionality for viewing only alerts from selected stops. It can be accessed by hiding all the departures from all selected stops in the stop settings.
 
+Static alerts rotate every five seconds. If a translation does not fit, the monitor scrolls the alerts horizontally. Map cards pause alert playback until the timetable returns. Translations are shown in the order Finnish, Swedish, English. An alert is identified by its OTP id, so an alert reported by several stops, routes or stations is shown once, and editing its text does not restart playback. A text that is already shown is not repeated. Scrolling speed is relative to the alert font size, so the reading pace is the same in the preview and on landscape and portrait monitors.
+
+Run `npm run test:alerts` to check overflow, station platform reordering, pause/resume and vertical scrolling in a browser. Install Chromium with `npx playwright-core install chromium` or set `BROWSER_CHANNEL` to `msedge` or `chrome` to use an installed browser.
+
 ## Setup
 
 `npm install && cd server/ && npm install`

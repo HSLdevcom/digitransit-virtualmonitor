@@ -125,6 +125,75 @@ it('should show the stop code when a departure does not have a platform code', (
   ).toContain('H1234');
 });
 
+// getRouteCodeColumnLength counts only codes rendered as text,
+// so these rules must match the ones it uses.
+describe('line column', () => {
+  const renderLine = (shortName: string | undefined, props = {}) =>
+    render(
+      <ConfigContext.Provider value={{ ...mockConfig, colors: {} }}>
+        <MonitorRow
+          {...defaultProps}
+          {...props}
+          departure={{
+            ...departure,
+            trip: {
+              ...departure.trip,
+              route: { ...departure.trip.route, shortName },
+            },
+          }}
+        />
+      </ConfigContext.Provider>,
+    );
+
+  it('renders a code of lineCodeMaxLength characters as text', () => {
+    const { container } = renderLine('1234567');
+    const line = container.querySelector('.grid-col.line');
+    expect(line).toHaveTextContent('1234567');
+    expect(line).toHaveClass('len7');
+    expect(line).not.toHaveClass('icon');
+  });
+
+  it('renders a code longer than lineCodeMaxLength as a vehicle icon', () => {
+    const { container } = renderLine('12345678');
+    const line = container.querySelector('.grid-col.line');
+    expect(line).toHaveClass('icon');
+    expect(line).not.toHaveTextContent('12345678');
+  });
+
+  it.each([undefined, ''])(
+    'renders a vehicle icon when the code is %p',
+    shortName => {
+      const { container } = renderLine(shortName);
+      const lines = container.querySelectorAll('.grid-col.line');
+      expect(lines).toHaveLength(1);
+      expect(lines[0]).toHaveClass('icon');
+    },
+  );
+
+  it('renders trailing letters separately and counts them in the length', () => {
+    const { container } = renderLine('550B');
+    const line = container.querySelector('.grid-col.line');
+    expect(line).toHaveClass('len4');
+    expect(line?.firstChild?.textContent).toBe('550');
+    expect(line?.querySelector('.line-letter')).toHaveTextContent('B');
+  });
+
+  it('does not split a code that starts with a letter', () => {
+    const { container } = renderLine('M1');
+    const line = container.querySelector('.grid-col.line');
+    expect(line).toHaveTextContent('M1');
+    expect(line?.querySelector('.line-letter')).toBeNull();
+  });
+
+  it('omits the line column when the route column is hidden', () => {
+    const { container } = renderLine('123', { withoutRouteColumn: true });
+    expect(container.querySelector('.grid-col.line')).toBeNull();
+    expect(container.querySelector('.grid-row')).toHaveClass(
+      'without-route-column',
+    );
+  });
+});
+
 describe('intermediate stops', () => {
   const tripStop = (id: string) => ({ ...stop, gtfsId: id });
   const viaDeparture = {

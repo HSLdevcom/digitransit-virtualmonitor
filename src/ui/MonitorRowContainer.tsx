@@ -1,12 +1,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import React, { FC } from 'react';
+import React, { FC, useContext, useLayoutEffect, useRef } from 'react';
 import MonitorRow, { IDeparture } from './MonitorRow';
 import cx from 'classnames';
-import { formatDate, setDate, formattedDateTimeFromSeconds } from '../time';
-import { getLayout } from '../util/getResources';
+import { formatDate, formattedDateTimeFromSeconds } from '../time';
+import { getLayout, getRouteCodeColumnLength } from '../util/getResources';
+import { getDepartureRows, IDepartureRow } from '../util/departureRows';
 import { IClosedStop } from '../util/Interfaces';
 import { useTranslation } from 'react-i18next';
 import { stoptimeSpecificDepartureId } from '../util/monitorUtils';
+import { ConfigContext } from '../contexts';
 
 interface IProps {
   viewId: number;
@@ -25,110 +27,48 @@ interface IProps {
   closedStopViews: Array<IClosedStop>;
   preview: boolean;
 }
-const hasColumn = value => value === false;
 
 const isWithoutRouteColumn = (stops: Array<any>) =>
-  stops.every(s => (s.settings?.showRouteColumn ?? true) === false);
+  stops.length > 0 && stops.every(s => s.settings?.showRouteColumn === false);
 
-const isSameDate = (departure: IDeparture, nextDay) => {
-  if (!departure) {
-    return false;
-  }
-  const depDate = new Date(
-    (departure.realtimeDeparture + departure.serviceDay) * 1000,
+const getStopHeading = (rows: IDepartureRow[]) => {
+  const numbered = rows.filter(row => row.departure?.showStopNumber);
+  const hasPlatform = numbered.some(row => row.departure.stop?.platformCode);
+  const hasStop = numbered.some(
+    row => !row.departure.stop?.platformCode && row.departure.stop?.code,
   );
-
-  return depDate.getDate() === nextDay.getDate();
+  if (hasPlatform && hasStop) return 'platform-or-stop';
+  if (hasPlatform) return 'platform';
+  if (hasStop) return 'stop';
+  return null;
 };
 
-/*
-  Formats rows for a single column
-  Returns a list of rows, date of last row and the index of remaining departures
-*/
-const formatSingleColumnData = (
-  departures: IDeparture[],
-  nRows: number,
-  date: number,
-  departuresIndex: number,
-  currentLang: string,
-) => {
-  let lastWasDayDivider = false;
-  const rows = Array(nRows)
-    .fill(null)
-    .map((_, rowIndex) => {
-      const departure = departures[departuresIndex];
-      const isFirst = rowIndex === 0 || lastWasDayDivider;
-      const isLastRow = rowIndex === nRows - 1;
-      if (departure) {
-        if (isSameDate(departure, setDate(date))) {
-          departuresIndex++;
-          lastWasDayDivider = false;
-          return { departure, dayDivider: null, isFirst };
-        } else if (!isLastRow) {
-          // if next departure is on a different day, add day divider
-          // unless it's the last row of the column
-          date++;
-          lastWasDayDivider = true;
-          return {
-            departure: null,
-            dayDivider: formatDate(setDate(date), currentLang),
-            isFirst,
-          };
-        }
-      }
-      // if no more departures, return empty rows
-      lastWasDayDivider = false;
-      return { departure: null, dayDivider: null, isFirst };
-    });
-  return { rows, date, departuresIndex };
-};
+const widestCell = (cells: NodeListOf<Element>) =>
+  Math.max(0, ...Array.from(cells, cell => cell.getBoundingClientRect().width));
 
-// Processess rows for a monitor containing a single stop view
-const formatSingleViewData = (
-  departures: IDeparture[],
-  leftColumnSize: number,
-  rightColumnSize: number,
-  currentLang: string,
-) => {
-  const {
-    rows: leftRows,
-    date,
-    departuresIndex,
-  } = formatSingleColumnData(departures, leftColumnSize, 0, 0, currentLang);
-  const { rows: rightRows } = formatSingleColumnData(
-    departures,
-    rightColumnSize,
-    date as number,
-    departuresIndex as number,
-    currentLang,
-  );
-
-  return { leftRows, rightRows };
-};
-
-// Processes rows for a double view monitor (where right side has dedicated departures)
-const formatDoubleViewData = (
-  departuresLeft: IDeparture[],
-  departuresRight: IDeparture[],
-  leftColumnSize: number,
-  rightColumnSize: number,
-  currentLang: string,
-) => {
-  const { rows: leftRows } = formatSingleColumnData(
-    departuresLeft,
-    leftColumnSize,
-    0,
-    0,
-    currentLang,
-  );
-  const { rows: rightRows } = formatSingleColumnData(
-    departuresRight,
-    rightColumnSize,
-    0,
-    0,
-    currentLang,
-  );
-  return { leftRows, rightRows };
+// Each row is a separate grid. Share the widest rendered values and
+// headings across all rows, including both halves of tightened views.
+const useColumnWidths = () => {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const grid = ref.current;
+    if (!grid) return;
+    const stops = grid.querySelectorAll('.platform-code, .grid-col.code');
+    const times = grid.querySelectorAll('.grid-header.time, .grid-col.time');
+    const measure = () => {
+      const stopWidth = widestCell(stops);
+      const timeWidth = widestCell(times);
+      grid.style.setProperty('--stop-width', `${stopWidth}px`);
+      grid.style.setProperty('--time-width', `${timeWidth}px`);
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    stops.forEach(cell => observer.observe(cell));
+    times.forEach(cell => observer.observe(cell));
+    return () => observer.disconnect();
+  });
+  return ref;
 };
 
 const MonitorRowContainer: FC<IProps> = ({
@@ -149,12 +89,14 @@ const MonitorRowContainer: FC<IProps> = ({
   preview,
 }) => {
   const [t] = useTranslation();
+  const config = useContext(ConfigContext);
   const DATE_FORMAT = 'dd.MM.yyyy HH:mm';
   const { leftColumnCount, rightColumnCount, isDoubleView, tighten } =
     getLayout(layout);
 
   const isTighten = tighten !== undefined;
   const leftWithoutRouteColumn = isWithoutRouteColumn(leftStops);
+  // In a single view, the right column continues the left column's departures.
   const rightWithoutRouteColumn = isDoubleView
     ? isWithoutRouteColumn(rightStops)
     : leftWithoutRouteColumn;
@@ -163,20 +105,27 @@ const MonitorRowContainer: FC<IProps> = ({
   if (alertComponent && layout < 12) {
     leftColumnCountWithAlerts -= alertRowSpan;
   }
-  const { leftRows, rightRows } = isDoubleView
-    ? formatDoubleViewData(
-        departuresLeft,
-        departuresRight,
-        leftColumnCountWithAlerts,
-        rightColumnCount,
-        currentLang,
-      )
-    : formatSingleViewData(
-        departuresLeft,
-        leftColumnCountWithAlerts,
-        rightColumnCount,
-        currentLang,
-      );
+  const { leftRows, rightRows } = getDepartureRows(
+    departuresLeft,
+    departuresRight,
+    leftColumnCountWithAlerts,
+    rightColumnCount,
+    isDoubleView,
+  );
+  const leftGrid = useColumnWidths();
+  const rightGrid = useColumnWidths();
+  const leftHeading = getStopHeading(leftRows);
+  const rightHeading = getStopHeading(rightRows);
+  const visibleRouteRows = [
+    ...(leftWithoutRouteColumn ? [] : leftRows),
+    ...(withTwoColumns && !rightWithoutRouteColumn ? rightRows : []),
+  ];
+  const routeCodeLength = getRouteCodeColumnLength(
+    visibleRouteRows.map(row => row.departure?.trip?.route?.shortName),
+    config.lineCodeMaxLength,
+  );
+  const formatDayDivider = (dayDivider: Date | null) =>
+    dayDivider ? formatDate(dayDivider, currentLang) : undefined;
 
   const leftColumn = leftRows.map(({ departure, dayDivider, isFirst }, i) => (
     <MonitorRow
@@ -196,9 +145,10 @@ const MonitorRowContainer: FC<IProps> = ({
       alertState={alertState}
       stops={leftStops}
       currentLang={currentLang}
-      dayForDivider={dayDivider}
+      dayForDivider={formatDayDivider(dayDivider)}
       showMinutes={showMinutes || 0}
       withoutRouteColumn={leftWithoutRouteColumn}
+      withStopColumn={!!leftHeading}
     />
   ));
 
@@ -220,33 +170,17 @@ const MonitorRowContainer: FC<IProps> = ({
       alertState={alertState}
       stops={isDoubleView ? rightStops : leftStops}
       currentLang={currentLang}
-      dayForDivider={dayDivider}
+      dayForDivider={formatDayDivider(dayDivider)}
       showMinutes={showMinutes || 0}
       withoutRouteColumn={rightWithoutRouteColumn}
+      withStopColumn={!!rightHeading}
     />
   ));
-  const headers = (columns, stops) => {
-    let withStopCode = false;
-    stops.forEach(s => {
-      if (s.settings?.showStopNumber) {
-        withStopCode = true;
-      }
-    });
-
-    const hasRouteColumn = [];
-    stops.forEach(s => {
-      if (s.settings && s.settings.showRouteColumn !== undefined) {
-        hasRouteColumn.push(s.settings.showRouteColumn);
-      } else {
-        hasRouteColumn.push(true);
-      }
-    });
-
-    if (stops.length === 0 && hasRouteColumn.length === 0) {
-      hasRouteColumn.push(true);
-    }
-
-    const withoutRouteColumn = hasRouteColumn.every(hasColumn);
+  const headers = (
+    columns: number,
+    stopHeading: ReturnType<typeof getStopHeading>,
+    withoutRouteColumn: boolean,
+  ) => {
     return (
       <div
         className={cx(
@@ -262,7 +196,7 @@ const MonitorRowContainer: FC<IProps> = ({
         <div
           className={cx(
             'grid-row',
-            { 'with-stop-code': withStopCode },
+            { 'with-stop-code': !!stopHeading },
             { 'without-route-column': withoutRouteColumn },
           )}
         >
@@ -274,9 +208,9 @@ const MonitorRowContainer: FC<IProps> = ({
           <div className={cx('grid-header', 'destination')}>
             {t('destination', { lng: currentLang })}
           </div>
-          {withStopCode && (
+          {stopHeading && (
             <div className={cx('grid-header', 'platform-code')}>
-              {t('platform-or-stop', { lng: currentLang })}
+              {t(stopHeading, { lng: currentLang })}
             </div>
           )}
           <div className={cx('grid-header', 'time')}>
@@ -311,14 +245,21 @@ const MonitorRowContainer: FC<IProps> = ({
         'two-cols': withTwoColumns,
         tightened: isTighten,
       })}
+      style={
+        {
+          '--routecode-length': routeCodeLength,
+        } as React.CSSProperties
+      }
     >
       <div
+        ref={leftGrid}
         className={cx('grid', {
           portrait: !isLandscape,
           'two-cols': withTwoColumns,
         })}
       >
-        {!paused && headers(leftColumnCount, leftStops)}
+        {!paused &&
+          headers(leftColumnCount, leftHeading, leftWithoutRouteColumn)}
         {isTighten && departuresLeft.length > 0 && (
           <div
             className={cx('grid-rows portrait tightened', `rows${tighten[0]}`)}
@@ -372,8 +313,11 @@ const MonitorRowContainer: FC<IProps> = ({
         <>
           <div className="divider" />
           {true && (
-            <div className={cx('grid', { 'two-cols': withTwoColumns })}>
-              {headers(rightColumnCount, isDoubleView ? rightStops : leftStops)}
+            <div
+              ref={rightGrid}
+              className={cx('grid', { 'two-cols': withTwoColumns })}
+            >
+              {headers(rightColumnCount, rightHeading, rightWithoutRouteColumn)}
               <div
                 className={cx('grid-rows', `rows${rightColumnCount}`, {
                   'two-cols': withTwoColumns,

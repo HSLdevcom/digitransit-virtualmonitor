@@ -1,12 +1,4 @@
-
-$preview-container-width: 640px;
-$preview-container-height: 365px;
-$preview-container-height-portrait: 590px;
-$preview-container-height-portrait-tighten: 285px;
-$preview-container-width-portrait: 405px;
-$preview-grid-rows-height-portrait-tighten: 266px;
-$preview-grid-rows-margin: 15px;
-$preview-grid-divider: 2px;
+$grid-rows-margin: 15px;
 
 /* stylelint-disable color-function-notation */
 .monitor-overlay {
@@ -68,13 +60,19 @@ $preview-grid-divider: 2px;
   position: absolute;
   background-color: transparent;
   z-index: 9999;
-  width: 25vh;
+  width: calc(25 * var(--vh));
   height: 100%;
   bottom: 0;
 }
 
 .main-content-container.preview {
   padding: 0;
+
+  // Size descendants against the preview frame, not the editor window.
+  container-type: size;
+
+  --vh: 1cqh;
+  --vw: 1cqw;
 
   .grid-row.alert {
     left: -5px;
@@ -183,6 +181,10 @@ $preview-grid-divider: 2px;
 }
 
 .main-content-container {
+  --vh: 1vh;
+  --vw: 1vw;
+  --row-space: calc(var(--height) - 30 * var(--vh));
+
   background-color: $monitor-background-color;
   font-family: $monitor-font;
   font-weight: $monitor-font-weight;
@@ -213,7 +215,7 @@ $preview-grid-divider: 2px;
 
     .no-departures-text-container {
       flex: 3;
-      border-top: calc(0.2 * 1vh) solid #fff;
+      border-top: calc(0.2 * var(--vh)) solid #fff;
       width: 100%;
       display: flex;
       text-align: center;
@@ -227,34 +229,34 @@ $preview-grid-divider: 2px;
         flex: 1;
         justify-content: center;
         align-items: center;
-        font-size: calc((#{var(--height)} - 30vh) / 7);
+        font-size: calc(var(--row-space) / 7);
 
         &.closed-stop {
           white-space: pre-line;
-          font-size: calc((#{var(--height)} - 30vh) / 10);
+          font-size: calc(var(--row-space) / 10);
         }
       }
     }
 
     &.portrait {
-      height: calc(100% - 12.75vh);
+      height: calc(100% - 12.75 * var(--vh));
     }
 
     .divider {
-      border-left: calc(0.3 * 1vh) solid #fff;
+      border-left: calc(0.3 * var(--vh)) solid #fff;
       width: 0;
-      margin-left: 0.3vw;
-      margin-right: 0.3vw;
+      margin-left: calc(0.3 * var(--vw));
+      margin-right: calc(0.3 * var(--vw));
       height: 98%;
     }
 
     .separator {
       width: 100%;
-      border-top: calc(0.3 * 1vh) dotted #fff;
+      border-top: calc(0.3 * var(--vh)) dotted #fff;
       height: 0;
 
       &.first {
-        border-top: calc(0.2 * 1vh) solid #fff;
+        border-top: calc(0.2 * var(--vh)) solid #fff;
       }
     }
 
@@ -262,19 +264,19 @@ $preview-grid-divider: 2px;
       display: flex;
 
       .grid {
-        width: calc(50% - 32px - 0.3vw);
+        width: calc(50% - 32px - 0.3 * var(--vw));
       }
 
       &.two-cols {
         .row-with-separator.alert {
-          width: calc(200% + 60px + 0.7vw);
+          width: calc(200% + 60px + 0.7 * var(--vw));
         }
       }
     }
 
     .grid {
-      margin: 0 15px;
-      height: calc(100% - 5vh); /* 100% - height of table headers */      
+      margin: 0 $grid-rows-margin;
+      height: calc(100% - 5 * var(--vh)); /* 100% - height of table headers */
       &.portrait {
         display: flex;
         flex-direction: column;
@@ -287,17 +289,17 @@ $preview-grid-divider: 2px;
     &.rows16,
     &.rows24 {
       .grid-row > .grid-header {
-        font-size: 2.5vh;
+        font-size: calc(2.5 * var(--vh));
       }
     }
 
     .grid-row {
       display: grid;
-      height: 5vh;
+      height: calc(5 * var(--vh));
 
       .grid-header {
         align-self: center;
-        font-size: 3.2vh;
+        font-size: calc(3.2 * var(--vh));
 
         &.time {
           text-align: end;
@@ -423,7 +425,7 @@ $preview-grid-divider: 2px;
         }
 
         .separator {
-          border-top: calc(0.3 * 1vh) solid white;
+          border-top: calc(0.3 * var(--vh)) solid white;
         }
 
         &.vertical {
@@ -464,7 +466,7 @@ $preview-grid-divider: 2px;
         .code {
           text-decoration-line: line-through;
           text-decoration-color: $alert-color;
-          text-decoration-thickness: 0.4vh;
+          text-decoration-thickness: calc(0.4 * var(--vh));
         }
       }
 
@@ -489,7 +491,7 @@ $preview-grid-divider: 2px;
         .destination-row {
           display: flex;
           justify-content: flex-start;
-          align-items: center;
+          align-items: baseline;
           flex: 0 0 auto;
           min-width: 0;
 
@@ -506,6 +508,7 @@ $preview-grid-divider: 2px;
           .metro-icon {
             position: relative;
             display: flex;
+            align-self: center;
             margin: 0 3px;
           }
         }
@@ -586,17 +589,17 @@ $preview-grid-divider: 2px;
 
 .portrait {
   .grid-row.alert {
-    font-size: calc((#{var(--height)} - 30vh) / 14) !important;
+    font-size: calc(var(--row-space) / 14) !important;
   }
 }
 
 .grid.portrait {
   .grid-row.alert.static {
-    font-size: calc((#{var(--height)} - 30vh) / 24) !important;
+    font-size: calc(var(--row-space) / 24) !important;
   }
 
   .grid-row.alert.vertical {
-    font-size: calc((#{var(--height)} - 30vh) / 20) !important;
+    font-size: calc(var(--row-space) / 20) !important;
   }
 }
 
@@ -606,13 +609,13 @@ $preview-grid-divider: 2px;
     color: white;
     background: $monitor-background-color;
     display: block !important;
-    width: calc(100% + calc(2 * #{$preview-grid-rows-margin}));
+    width: calc(100% + calc(2 * #{$grid-rows-margin}));
     z-index: 1000;
     overflow: hidden;
-    font-size: calc((#{var(--height)} - 30vh) / 9) !important;
+    font-size: calc(var(--row-space) / 9) !important;
 
     &.static {
-      font-size: calc((#{var(--height)} - 30vh) / 12) !important;
+      font-size: calc(var(--row-space) / 12) !important;
 
       .grid-cols.alert-row {
         width: unset;
@@ -622,7 +625,7 @@ $preview-grid-divider: 2px;
     }
 
     &.vertical {
-      font-size: calc((#{var(--height)} - 30vh) / 12) !important;
+      font-size: calc(var(--row-space) / 12) !important;
 
       // The entry padding is measured from this row, so the row must not
       // grow with the track.
@@ -705,7 +708,7 @@ $preview-grid-divider: 2px;
 
   &.alert-row {
     display: block;
-    padding: 0 $preview-grid-rows-margin;
+    padding: 0 $grid-rows-margin;
     height: 100%;
     width: 100%;
 

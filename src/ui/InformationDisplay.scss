@@ -1,54 +1,34 @@
 .information-monitor-container {
-  margin: 8vh 4vh;
+  margin: calc(8 * var(--vh)) calc(4 * var(--vh));
 
   .alert-header {
-    font-size: 5vh;
+    font-size: calc(5 * var(--vh));
   }
 
   .alert-description {
-    font-size: 3vh;
-    margin-bottom: 7vh;
+    font-size: calc(3 * var(--vh));
+    margin-bottom: calc(7 * var(--vh));
   }
 
   .no-alerts-container {
     height: 250px;
     display: flex;
     justify-content: center;
-    font-size: 4vh;
+    font-size: calc(4 * var(--vh));
     align-items: center;
     text-align: center;
   }
 
   &.portrait {
-    margin: 4vh 2vh;
+    margin: calc(4 * var(--vh)) calc(2 * var(--vh));
 
     .alert-header {
-      font-size: 4vh;
+      font-size: calc(4 * var(--vh));
     }
 
     .alert-description {
-      font-size: 2vh;
-      margin-bottom: 5vh;
-    }
-
-    &.preview {
-      .no-alerts-container h2 {
-        font-size: 41px;
-      }
-    }
-  }
-
-  &.preview {
-    margin: 10px;
-
-    .alert-header {
-      font-size: 18px;
-      margin: 10px 0 5px;
-    }
-
-    .alert-description {
-      font-size: 15px;
-      margin-bottom: 10px;
+      font-size: calc(2 * var(--vh));
+      margin-bottom: calc(5 * var(--vh));
     }
   }
 }

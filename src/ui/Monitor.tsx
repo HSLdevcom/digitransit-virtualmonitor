@@ -2,7 +2,7 @@ import React, { FC, useState, useEffect, useContext } from 'react';
 import cx from 'classnames';
 import { IView, IClosedStop, IMapSettings } from '../util/Interfaces';
 import MonitorRowContainer from './MonitorRowContainer';
-import { getLayout, getRouteCodeColumnWidth } from '../util/getResources';
+import { getLayout } from '../util/getResources';
 import { IDeparture } from './MonitorRow';
 import MonitorOverlay from './MonitorOverlay';
 import MonitorTitlebar from './MonitorTitleBar';
@@ -11,14 +11,6 @@ import { stopsAndStationsFromViews } from '../util/monitorUtils';
 import { getStopIcon } from '../util/stopCardUtil';
 import MonitorMapContainer from '../MonitorMapContainer';
 import NoMonitorsFound from './NoMonitorsFound';
-
-const getWindowDimensions = () => {
-  const { innerWidth: width, innerHeight: height } = window;
-  return {
-    width,
-    height,
-  };
-};
 
 interface IProps {
   alertState: number;
@@ -52,25 +44,17 @@ const Monitor: FC<IProps> = ({
 }) => {
   const config = useContext(ConfigContext);
   const { cards } = useContext(MonitorContext);
-  const [windowDimensions, setWindowDimensions] = useState(
-    getWindowDimensions(),
+  const [windowHeight, setWindowHeight] = useState(window.innerHeight);
+  const { isDoubleView, fontSizeDivider, tightenedFontSizeDivider } = getLayout(
+    view.layout,
   );
-  const {
-    isDoubleView,
-    fontSizeDivider,
-    tightenedFontSizeDivider,
-    previewFontSize,
-    tightenedPreviewFontSize,
-    isPortrait,
-  } = getLayout(view.layout);
   const [showOverlay, setShowOverlay] = useState(false);
   useEffect(() => {
-    const setDimensions = () => {
-      setWindowDimensions(getWindowDimensions());
-    };
+    if (isPreview) return;
+    const setDimensions = () => setWindowHeight(window.innerHeight);
     window.addEventListener('resize', setDimensions);
     return () => window.removeEventListener('resize', setDimensions);
-  }, []);
+  }, [isPreview]);
 
   useEffect(() => {
     return () => {
@@ -78,38 +62,22 @@ const Monitor: FC<IProps> = ({
     };
   }, []);
 
-  const windowHeight = windowDimensions.height;
-  const windowWidth = windowDimensions.width;
-  const fontSize =
-    isPreview && isPortrait
-      ? previewFontSize
-      : (windowHeight * 0.7) / fontSizeDivider;
-  const tightenedFontSize =
-    isPreview && isPortrait
-      ? tightenedPreviewFontSize
-      : (windowHeight * 0.7) / tightenedFontSizeDivider;
-  const calculatedColumnWidth = getRouteCodeColumnWidth(
-    departures,
-    view,
-    fontSize,
-    config,
-  );
-  // The width and height of a vehicle icon.
-  // For clarity icon is a bit bigger than text, except on tightened views where it is adjusted to fit narrower lines.
-  const iconWidthHeight = tightenedFontSizeDivider
-    ? fontSize - 1
-    : fontSize + 10;
-
   const style = {
-    '--height': `${Number(windowHeight).toFixed(0)}px`,
-    '--width': `${Number(windowWidth).toFixed(0)}px`,
+    '--height': isPreview ? '100cqh' : `${windowHeight}px`,
     '--card-duration': cards.length > 1 ? `${view.duration}s` : undefined,
     '--monitor-background-color':
       config.colors.monitorBackground || config.colors.primary,
-    '--routecode-col-width': `${calculatedColumnWidth}px`,
-    '--font-size': `${fontSize}px`,
-    '--tightened-font-size': `${tightenedFontSize}px`,
-    '--icon-size': fontSize ? `${iconWidthHeight}px` : '5vh',
+    '--font-size': fontSizeDivider
+      ? `calc(var(--height) * 0.7 / ${fontSizeDivider})`
+      : undefined,
+    '--tightened-font-size': tightenedFontSizeDivider
+      ? `calc(var(--height) * 0.7 / ${tightenedFontSizeDivider})`
+      : undefined,
+    '--icon-size': fontSizeDivider
+      ? `calc(var(--font-size) ${
+          tightenedFontSizeDivider ? '- 1px' : '+ 10px'
+        })`
+      : 'calc(5 * var(--vh))',
     '--monitor-button-background-color': config.colors.monitorButtonBackground,
   } as React.CSSProperties;
 

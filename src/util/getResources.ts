@@ -7,8 +7,6 @@ interface ILayout {
   alertSpan?: number;
   fontSizeDivider?: number;
   tightenedFontSizeDivider?: number;
-  previewFontSize?: number;
-  tightenedPreviewFontSize?: number;
 }
 
 export const getLayout = (layout: number): ILayout => {
@@ -90,7 +88,6 @@ export const getLayout = (layout: number): ILayout => {
         isPortrait: true,
         alertSpan: 1,
         fontSizeDivider: 15,
-        previewFontSize: 24, //px
       };
     case 13:
       return {
@@ -100,7 +97,6 @@ export const getLayout = (layout: number): ILayout => {
         isPortrait: true,
         alertSpan: 1,
         fontSizeDivider: 18,
-        previewFontSize: 24, //px
       };
     case 14:
       return {
@@ -110,7 +106,6 @@ export const getLayout = (layout: number): ILayout => {
         isPortrait: true,
         alertSpan: 1,
         fontSizeDivider: 18,
-        previewFontSize: 20, //px
       };
     case 15:
       return {
@@ -120,7 +115,6 @@ export const getLayout = (layout: number): ILayout => {
         isPortrait: true,
         alertSpan: 1,
         fontSizeDivider: 26,
-        previewFontSize: 15, //px
       };
     case 16:
       return {
@@ -131,8 +125,6 @@ export const getLayout = (layout: number): ILayout => {
         tighten: [4, 6],
         alertSpan: 1,
         fontSizeDivider: 15,
-        previewFontSize: 26, //px
-        tightenedPreviewFontSize: 20, //px
       };
     case 17:
       return {
@@ -144,8 +136,6 @@ export const getLayout = (layout: number): ILayout => {
         alertSpan: 1,
         fontSizeDivider: 16,
         tightenedFontSizeDivider: 26,
-        previewFontSize: 20, //px
-        tightenedPreviewFontSize: 16, //px
       };
     case 18:
       return {
@@ -201,25 +191,19 @@ export function getLoginUri(configName) {
   }
 }
 
-export const getRouteCodeColumnWidth = (departures, view, fontSize, config) => {
-  const { leftColumnCount, rightColumnCount } = getLayout(view.layout);
+// Reserve space for short codes rendered in a larger font and vehicle icons.
+const minimumRouteCodeLength = 3;
 
-  const departuresOnScreen = departures[0]
-    .slice(0, leftColumnCount)
-    .concat(departures[1].slice(0, rightColumnCount));
-
-  const minimumRouteCodeLength = 3; // Minimum length to allow space for the column title.
-
-  const lengthValues = departuresOnScreen.map(
-    departure => departure.trip?.route?.shortName?.length,
-  );
-
-  const longestRouteCodeLength = lengthValues.reduce(
-    (a, b) => (!b || b > config.lineCodeMaxLength || a > b ? a : b),
-    minimumRouteCodeLength,
-  );
-
-  // How much taller letters are compared to width
-  const fontHeightWidthRatio = 1.6;
-  return (fontSize / fontHeightWidthRatio) * longestRouteCodeLength;
+// Codes longer than lineCodeMaxLength are shown as icons.
+export const getRouteCodeColumnLength = (
+  routeCodes: Array<string | undefined>,
+  lineCodeMaxLength: number,
+) => {
+  let longest = minimumRouteCodeLength;
+  for (const code of routeCodes) {
+    if (code && code.length <= lineCodeMaxLength) {
+      longest = Math.max(longest, code.length);
+    }
+  }
+  return longest;
 };

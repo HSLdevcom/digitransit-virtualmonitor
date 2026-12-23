@@ -21,6 +21,7 @@ export const getDummyAlerts = initTime => {
 
   return [
     {
+      id: 'dummy-alert',
       alertDescriptionTextTranslations: [
         {
           language: 'en',

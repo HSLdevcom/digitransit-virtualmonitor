@@ -20,7 +20,8 @@ interface IProps {
   layout: any;
   isLandscape: boolean;
   alertState: number;
-  alertComponent: any;
+  alertComponent: React.ReactNode;
+  paused?: boolean;
   alertRowSpan: number;
   showMinutes?: number;
   closedStopViews: Array<IClosedStop>;
@@ -81,6 +82,7 @@ const MonitorRowContainer: FC<IProps> = ({
   isLandscape,
   alertState,
   alertComponent,
+  paused,
   alertRowSpan,
   showMinutes,
   closedStopViews,
@@ -237,6 +239,7 @@ const MonitorRowContainer: FC<IProps> = ({
   return (
     <div
       className={cx('monitor-container', {
+        'map-paused': paused,
         preview: preview,
         portrait: !isLandscape,
         'two-cols': withTwoColumns,
@@ -255,7 +258,8 @@ const MonitorRowContainer: FC<IProps> = ({
           'two-cols': withTwoColumns,
         })}
       >
-        {headers(leftColumnCount, leftHeading, leftWithoutRouteColumn)}
+        {!paused &&
+          headers(leftColumnCount, leftHeading, leftWithoutRouteColumn)}
         {isTighten && departuresLeft.length > 0 && (
           <div
             className={cx('grid-rows portrait tightened', `rows${tighten[0]}`)}
@@ -275,7 +279,7 @@ const MonitorRowContainer: FC<IProps> = ({
             },
           )}
         >
-          {!isClosedStopOnLeft && !noKnownDeparturesLeft ? (
+          {paused ? null : !isClosedStopOnLeft && !noKnownDeparturesLeft ? (
             <>{isTighten ? leftColumn.slice(tighten[0]) : leftColumn}</>
           ) : (
             <div className="no-departures-text-container">
@@ -305,7 +309,7 @@ const MonitorRowContainer: FC<IProps> = ({
           {alertComponent}
         </div>
       </div>
-      {isLandscape && rightColumnCount > 0 && (
+      {!paused && isLandscape && rightColumnCount > 0 && (
         <>
           <div className="divider" />
           {true && (

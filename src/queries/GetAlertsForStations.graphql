@@ -5,6 +5,7 @@ query GetAlertsForStations($ids: [String!]!) @api(contextKey: "clientName") {
     stops {
       routes {
         alerts {
+          id
           alertSeverityLevel
           alertHeaderText
           alertHeaderTextTranslations {
@@ -24,6 +25,7 @@ query GetAlertsForStations($ids: [String!]!) @api(contextKey: "clientName") {
         }
       }
       alerts {
+        id
         alertSeverityLevel
         alertHeaderText
         alertHeaderTextTranslations {

@@ -12,13 +12,13 @@ import {
   GetDeparturesForStationsDocument,
 } from '../generated';
 import { getLayout } from '../util/getResources';
-import { ITrainData } from '../util/Interfaces';
+import { IAlert, ITrainData } from '../util/Interfaces';
 import {
   getStopsAndStationsFromViews,
   createDepartureArray,
 } from '../util/monitorUtils';
 import Loading from './Loading';
-import { uniqBy } from 'lodash';
+import { mergeAlerts } from '../util/alertUtils';
 import { useTranslation } from 'react-i18next';
 import CarouselContainer from './CarouselContainer';
 import { MonitorContext } from '../contexts';
@@ -77,7 +77,8 @@ const CarouselDataContainer: FC<IProps> = ({
     useState(emptyDepartureArrays);
   const [stopsFetched, setStopsFetched] = useState(stopIds.length < 1);
   const [stationsFetched, setStationsFetched] = useState(stationIds.length < 1);
-  const [alerts, setAlerts] = useState([]);
+  const [stopAlerts, setStopAlerts] = useState<IAlert[]>([]);
+  const [stationAlerts, setStationAlerts] = useState<IAlert[]>([]);
   const [closedStopViews, setClosedStopViews] = useState([]);
   const [topicsFound, setTopicsFound] = useState(false);
   const [topicState, setTopicState] = useState({ topics: [], oldTopics: [] });
@@ -108,7 +109,7 @@ const CarouselDataContainer: FC<IProps> = ({
     } else if (!stopsState?.error && queryError) {
       setQueryError(false);
     }
-    if (stops?.length > 0) {
+    if (stops) {
       const [newDepartureArray, a, closedStopViews] = createDepartureArray(
         views,
         stops,
@@ -118,12 +119,7 @@ const CarouselDataContainer: FC<IProps> = ({
         initTime,
       );
       setStopDepartures(newDepartureArray);
-      setAlerts(
-        uniqBy(
-          filterEffectiveAlerts(a),
-          alert => alert.stop?.gtfsId + ':' + alert.alertHeaderText,
-        ),
-      );
+      setStopAlerts(filterEffectiveAlerts(a));
       setStopsFetched(true);
       setClosedStopViews(closedStopViews);
 
@@ -146,7 +142,7 @@ const CarouselDataContainer: FC<IProps> = ({
     } else if (!stationsState?.error && queryError) {
       setQueryError(false);
     }
-    if (stations?.length > 0) {
+    if (stations) {
       const [newDepartureArray, a] = createDepartureArray(
         views,
         stations,
@@ -156,9 +152,7 @@ const CarouselDataContainer: FC<IProps> = ({
         initTime,
       );
       setStationDepartures(newDepartureArray);
-      setAlerts(
-        uniqBy(filterEffectiveAlerts(a), alert => alert.alertHeaderText),
-      );
+      setStationAlerts(filterEffectiveAlerts(a));
       setStationsFetched(true);
 
       setMqttTopics(
@@ -273,6 +267,10 @@ const CarouselDataContainer: FC<IProps> = ({
     return <Loading />;
   }
 
+  const alerts = mergeAlerts(
+    stopIds.length ? stopAlerts : [],
+    stationIds.length ? stationAlerts : [],
+  );
   const mqttProps = {
     newTopics: topics,
     messages: state.messages,

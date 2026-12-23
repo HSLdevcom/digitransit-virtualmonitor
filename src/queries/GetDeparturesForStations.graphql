@@ -12,6 +12,7 @@ query GetDeparturesForStations($ids: [String!]!, $numberOfDepartures: Int!)
       }
       routes {
         alerts {
+          id
           alertSeverityLevel
           alertHeaderText
           alertHeaderTextTranslations {
@@ -37,6 +38,7 @@ query GetDeparturesForStations($ids: [String!]!, $numberOfDepartures: Int!)
       }
       gtfsId
       alerts {
+        id
         alertSeverityLevel
         alertHeaderText
         alertHeaderTextTranslations {

@@ -25,11 +25,15 @@ $grid-rows-margin: 15px;
     opacity: 0;
   }
 
-  .loading-container {
+  .loading-container,
+  .link {
     min-width: 40vh;
-    flex: 0;
     border-radius: 500px;
     height: 50%;
+  }
+
+  .loading-container {
+    flex: 0;
     width: 40%;
 
     svg {
@@ -40,13 +44,10 @@ $grid-rows-margin: 15px;
 
   .link {
     display: flex;
-    min-width: 40vh;
     background-color: $monitor-background-color;
-    height: 50%;
     font-family: $font-family;
     text-decoration: none;
     color: white;
-    border-radius: 500px;
     align-items: center;
     justify-content: center;
     font-size: 3vh;
@@ -70,30 +71,37 @@ $grid-rows-margin: 15px;
 
   --vh: 1cqh;
   --vw: 1cqw;
+  --header-height: 25px;
+  --header-font-size: 16px;
 
   .grid-row.alert {
     left: -5px;
   }
 
   .monitor-container {
-    .grid.two-cols {
+    .grid {
+      height: 100%;
       margin: 0 5px;
-      width: calc(50% - 8px);
 
-      .row-with-separator.alert {
-        width: calc(200% + 35px) !important;
-        left: -9px;
+      &.two-cols {
+        width: calc(50% - 8px);
+
+        .row-with-separator.alert {
+          width: calc(200% + 35px) !important;
+          left: -9px;
+        }
       }
     }
 
-    .no-departures-text-container {
-      .no-departures-text {
-        font-size: 40px;
+    .grid-headers {
+      height: var(--header-height);
+    }
 
-        &.closed-stop {
-          white-space: pre-line;
-          font-size: 24px;
-        }
+    .no-departures-text-container .no-departures-text {
+      font-size: 40px;
+
+      &.closed-stop {
+        font-size: 24px;
       }
     }
 
@@ -107,52 +115,27 @@ $grid-rows-margin: 15px;
     }
 
     .grid-rows {
-      height: calc(100% - 25px);
+      height: calc(100% - var(--header-height));
 
-      &.portrait {
-        .grid-row.alert {
-          &.static {
-            --alert-font-size: 14px;
-          }
-        }
+      &.portrait .grid-row.alert.static {
+        --alert-font-size: 14px;
       }
 
-      .grid-row {
-        .grid-col {
-          svg {
-            width: 24px !important;
-            height: 24px !important;
-            display: flex;
-          }
-        }
-
-        &.alert {
-          --alert-font-size: 35px;
-
-          &.vertical {
-            --alert-font-size: 25px;
-          }
-
-          &.static {
-            --alert-font-size: 20px;
-          }
-        }
+      .grid-row .grid-col svg {
+        width: 24px !important;
+        height: 24px !important;
+        display: flex;
       }
-    }
 
-    .grid {
-      height: 100%;
-      margin: 0 5px;
+      .grid-row.alert {
+        --alert-font-size: 35px;
 
-      .grid-headers {
-        height: 25px;
-
-        .grid-row {
-          height: 25px;
+        &.vertical {
+          --alert-font-size: 25px;
         }
 
-        .grid-header {
-          font-size: 16px;
+        &.static {
+          --alert-font-size: 20px;
         }
       }
     }
@@ -161,14 +144,12 @@ $grid-rows-margin: 15px;
       height: calc(100% - 30px);
 
       .grid-rows.tightened {
-        height: calc(50% - 12.5px);
+        height: calc((100% - var(--header-height)) / 2);
       }
     }
 
-    &.preview {
-      &.portrait {
-        height: 534px;
-      }
+    &.preview.portrait {
+      height: 534px;
     }
   }
 }
@@ -177,6 +158,7 @@ $grid-rows-margin: 15px;
   --vh: 1vh;
   --vw: 1vw;
   --row-space: calc(var(--height) - 30 * var(--vh));
+  --header-height: calc(5 * var(--vh));
 
   background-color: $monitor-background-color;
   font-family: $monitor-font;
@@ -267,7 +249,8 @@ $grid-rows-margin: 15px;
 
     .grid {
       margin: 0 $grid-rows-margin;
-      height: calc(100% - 5 * var(--vh)); /* 100% - height of table headers */
+      height: calc(100% - var(--header-height));
+
       &.portrait {
         display: flex;
         flex-direction: column;
@@ -280,17 +263,17 @@ $grid-rows-margin: 15px;
     &.rows16,
     &.rows24 {
       .grid-row > .grid-header {
-        font-size: calc(2.5 * var(--vh));
+        font-size: var(--header-font-size, calc(2.5 * var(--vh)));
       }
     }
 
     .grid-row {
       display: grid;
-      height: calc(5 * var(--vh));
+      height: var(--header-height);
 
       .grid-header {
         align-self: center;
-        font-size: calc(3.2 * var(--vh));
+        font-size: var(--header-font-size, calc(3.2 * var(--vh)));
 
         &.time {
           text-align: end;
@@ -299,25 +282,24 @@ $grid-rows-margin: 15px;
     }
   }
 
-  &.portrait {
-    .grid-rows {
-      position: relative;
+  &.portrait .grid-rows {
+    position: relative;
 
-      &.no-departures {
-        flex: 1;
+    &.no-departures {
+      flex: 1;
 
-        .no-departures-text-container {
-          flex: 1;
-        }
-
-        .row-with-separator.alert {
-          height: calc(100% / 8) !important;
-        }
+      .row-with-separator.alert {
+        height: calc(100% / 8) !important;
       }
     }
   }
 
   .grid-rows {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+
     .alert-padding {
       flex: 1;
     }
@@ -335,16 +317,9 @@ $grid-rows-margin: 15px;
       }
     }
 
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-evenly;
-
     &.portrait {
-      &.rows8 {
-        .destination {
-          display: block;
-        }
+      &.rows8 .destination {
+        display: block;
       }
 
       &.tightened {
@@ -408,10 +383,8 @@ $grid-rows-margin: 15px;
           border-top: calc(0.3 * var(--vh)) solid white;
         }
 
-        &.vertical {
-          .grid-cols.alert-row {
-            width: unset;
-          }
+        &.vertical .grid-cols.alert-row {
+          width: unset;
         }
       }
     }
@@ -423,12 +396,10 @@ $grid-rows-margin: 15px;
       .grid-col {
         align-self: center;
 
-        &.icon {
-          svg {
-            display: flex;
-            width: var(--icon-size) !important;
-            height: var(--icon-size) !important;
-          }
+        &.icon svg {
+          display: flex;
+          width: var(--icon-size) !important;
+          height: var(--icon-size) !important;
         }
 
         .line-letter {
@@ -450,13 +421,10 @@ $grid-rows-margin: 15px;
         }
       }
 
-      &.two-rows {
-        .destination > .via-destination {
-          display: flex;
-          justify-content: flex-start;
-          align-items: center;
-          white-space: nowrap;
-        }
+      &.two-rows .destination > .via-destination {
+        justify-content: flex-start;
+        align-items: center;
+        white-space: nowrap;
       }
 
       .destination {
@@ -504,50 +472,6 @@ $grid-rows-margin: 15px;
           }
         }
 
-        // Used both in the destination row and in the via line
-        .intermediate-stops-wrapper {
-          flex: 1;
-          overflow: hidden;
-          min-width: 0;
-
-          // Zero intrinsic width so the stops text doesn't widen the row's
-          // min-content; the wrapper only takes the leftover space and the
-          // text scrolls when it doesn't fit
-          width: 0;
-          contain: inline-size;
-          display: flex;
-          margin-left: 0.6em;
-
-          .intermediate-stops-text {
-            display: inline-block;
-            white-space: nowrap;
-            font-size: smaller;
-            opacity: 0.75;
-
-            &.scrolling {
-              animation: intermediate-stops-scroll min(var(--scroll-duration), var(--card-duration, var(--scroll-duration))) linear infinite;
-
-              @media (prefers-reduced-motion: reduce) {
-                animation: none;
-                display: block;
-                min-width: 0;
-                overflow: hidden;
-                text-overflow: ellipsis;
-
-                // Without motion the repeated copies are only clutter
-                > span:not(:first-child),
-                .intermediate-stops-divider {
-                  display: none;
-                }
-              }
-            }
-
-            .intermediate-stops-divider {
-              opacity: 0.4;
-            }
-          }
-        }
-
         .via-destination {
           font-size: smaller;
           white-space: pre;
@@ -567,10 +491,50 @@ $grid-rows-margin: 15px;
   }
 }
 
-.portrait {
-  .grid-row.alert {
-    --alert-font-size: calc(var(--row-space) / 14);
+// Shared by the destination row and the via line.
+.intermediate-stops-wrapper {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  margin-left: 0.6em;
+
+  // Keep the stops out of the row's min-content width.
+  min-width: 0;
+  width: 0;
+  contain: inline-size;
+}
+
+.intermediate-stops-text {
+  display: inline-block;
+  white-space: nowrap;
+  font-size: smaller;
+  opacity: 0.75;
+
+  .intermediate-stops-divider {
+    opacity: 0.4;
   }
+
+  &.scrolling {
+    animation: intermediate-stops-scroll min(var(--scroll-duration), var(--card-duration, var(--scroll-duration))) linear infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+      display: block;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+
+      // Without motion the repeated copies are only clutter.
+      > span:not(:first-child),
+      .intermediate-stops-divider {
+        display: none;
+      }
+    }
+  }
+}
+
+.portrait .grid-row.alert {
+  --alert-font-size: calc(var(--row-space) / 14);
 }
 
 .grid.portrait {
@@ -598,19 +562,18 @@ $grid-rows-margin: 15px;
     // Beats the per-layout .grid-row font sizes; variants only set the variable.
     font-size: var(--alert-font-size) !important;
 
-    &.static {
+    &.static,
+    &.vertical {
       --alert-font-size: calc(var(--row-space) / 12);
+    }
 
-      .grid-cols.alert-row {
-        width: unset;
-        display: flex;
-        align-items: center;
-      }
+    &.static .grid-cols.alert-row {
+      width: unset;
+      display: flex;
+      align-items: center;
     }
 
     &.vertical {
-      --alert-font-size: calc(var(--row-space) / 12);
-
       // The entry padding is measured from this row, so the row must not
       // grow with the track.
       .grid-cols.alert-row {
@@ -622,6 +585,8 @@ $grid-rows-margin: 15px;
         height: auto;
         padding-bottom: 10px;
         animation: alert-animation-vertical var(--alert-duration) linear infinite;
+        white-space: unset;
+        flex-direction: column;
 
         .alert-separator {
           margin-top: 10px;
@@ -630,9 +595,6 @@ $grid-rows-margin: 15px;
           min-height: 2px;
           background-color: white;
         }
-
-        white-space: unset;
-        flex-direction: column;
 
         .single-alert {
           padding-top: 10px;
@@ -661,28 +623,6 @@ $grid-rows-margin: 15px;
     &.horizontal .alert-text {
       animation: alert-animation var(--alert-duration) linear infinite;
     }
-  }
-}
-
-@keyframes alert-animation-vertical {
-  to {
-    transform: translateY(calc(-1 * var(--alert-distance)));
-  }
-}
-
-@keyframes alert-animation {
-  to {
-    transform: translateX(calc(-1 * var(--alert-distance)));
-  }
-}
-
-@keyframes intermediate-stops-scroll {
-  0% {
-    transform: translateX(0);
-  }
-
-  100% {
-    transform: translateX(calc(-100% / var(--scroll-copies, 2)));
   }
 }
 
@@ -720,4 +660,26 @@ $grid-rows-margin: 15px;
 
 .tilde {
   font-size: smaller;
+}
+
+@keyframes alert-animation-vertical {
+  to {
+    transform: translateY(calc(-1 * var(--alert-distance)));
+  }
+}
+
+@keyframes alert-animation {
+  to {
+    transform: translateX(calc(-1 * var(--alert-distance)));
+  }
+}
+
+@keyframes intermediate-stops-scroll {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(calc(-100% / var(--scroll-copies, 2)));
+  }
 }

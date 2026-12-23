@@ -112,7 +112,7 @@ $grid-rows-margin: 15px;
       &.portrait {
         .grid-row.alert {
           &.static {
-            font-size: 14px !important;
+            --alert-font-size: 14px;
           }
         }
       }
@@ -127,14 +127,14 @@ $grid-rows-margin: 15px;
         }
 
         &.alert {
-          font-size: 35px !important;
+          --alert-font-size: 35px;
 
           &.vertical {
-            font-size: 25px !important;
+            --alert-font-size: 25px;
           }
 
           &.static {
-            font-size: 20px !important;
+            --alert-font-size: 20px;
           }
         }
       }
@@ -569,22 +569,24 @@ $grid-rows-margin: 15px;
 
 .portrait {
   .grid-row.alert {
-    font-size: calc(var(--row-space) / 14) !important;
+    --alert-font-size: calc(var(--row-space) / 14);
   }
 }
 
 .grid.portrait {
   .grid-row.alert.static {
-    font-size: calc(var(--row-space) / 24) !important;
+    --alert-font-size: calc(var(--row-space) / 24);
   }
 
   .grid-row.alert.vertical {
-    font-size: calc(var(--row-space) / 20) !important;
+    --alert-font-size: calc(var(--row-space) / 20);
   }
 }
 
 .grid-row {
   &.alert {
+    --alert-font-size: calc(var(--row-space) / 9);
+
     flex: 1;
     color: white;
     background: $monitor-background-color;
@@ -592,10 +594,12 @@ $grid-rows-margin: 15px;
     width: calc(100% + 2 * #{$grid-rows-margin});
     z-index: 1000;
     overflow: hidden;
-    font-size: calc(var(--row-space) / 9) !important;
+
+    // Beats the per-layout .grid-row font sizes; variants only set the variable.
+    font-size: var(--alert-font-size) !important;
 
     &.static {
-      font-size: calc(var(--row-space) / 12) !important;
+      --alert-font-size: calc(var(--row-space) / 12);
 
       .grid-cols.alert-row {
         width: unset;
@@ -605,7 +609,7 @@ $grid-rows-margin: 15px;
     }
 
     &.vertical {
-      font-size: calc(var(--row-space) / 12) !important;
+      --alert-font-size: calc(var(--row-space) / 12);
 
       // The entry padding is measured from this row, so the row must not
       // grow with the track.
